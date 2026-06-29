@@ -1,0 +1,3421 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>客户洞察销售台</title>
+  <style>
+    :root{
+      --bg:#f4f7fb;
+      --panel:#ffffff;
+      --panel-2:#f8fafc;
+      --text:#102033;
+      --muted:#66758a;
+      --line:#dbe3ee;
+      --brand:#0f6ad6;
+      --brand-2:#17a3a3;
+      --good:#15803d;
+      --warn:#b45309;
+      --danger:#b91c1c;
+      --shadow:0 10px 30px rgba(16,32,51,.08);
+      --radius:14px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Inter, "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+      background:
+        radial-gradient(1200px 700px at 10% -10%, rgba(15,106,214,.14), transparent 60%),
+        radial-gradient(900px 500px at 90% 0%, rgba(23,163,163,.12), transparent 45%),
+        var(--bg);
+      color:var(--text);
+    }
+    button, input, textarea, select{font:inherit}
+    .app{
+      min-height:100vh;
+      display:grid;
+      grid-template-rows:auto auto 1fr;
+    }
+    .topbar{
+      display:flex;
+      gap:16px;
+      align-items:center;
+      justify-content:space-between;
+      padding:18px 22px 12px;
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+    }
+    .logo{
+      width:40px;height:40px;border-radius:12px;
+      background:linear-gradient(135deg,var(--brand),#3f8cf0);
+      box-shadow:0 8px 20px rgba(15,106,214,.28);
+      display:grid;place-items:center;color:#fff;font-weight:800;
+    }
+    h1{
+      margin:0;
+      font-size:20px;
+      line-height:1.15;
+    }
+    .sub{
+      margin-top:4px;
+      color:var(--muted);
+      font-size:12px;
+    }
+    .status-row{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:flex-end;
+    }
+    .pill{
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.8);
+      color:var(--muted);
+      border-radius:999px;
+      padding:8px 12px;
+      font-size:12px;
+      display:flex;
+      align-items:center;
+      gap:6px;
+      box-shadow:0 2px 10px rgba(16,32,51,.04);
+    }
+    .pill strong{color:var(--text)}
+    .toolbar{
+      padding:0 22px 16px;
+      display:grid;
+      grid-template-columns:1.2fr .9fr .9fr auto;
+      gap:12px;
+    }
+    .input, .select, .textarea{
+      width:100%;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.92);
+      color:var(--text);
+      border-radius:12px;
+      padding:12px 14px;
+      outline:none;
+      transition:.18s border-color,.18s box-shadow;
+      box-shadow:0 1px 0 rgba(16,32,51,.02);
+    }
+    .input:focus, .select:focus, .textarea:focus{
+      border-color:rgba(15,106,214,.5);
+      box-shadow:0 0 0 4px rgba(15,106,214,.08);
+    }
+    .btn{
+      border:1px solid transparent;
+      background:var(--brand);
+      color:#fff;
+      border-radius:12px;
+      padding:12px 14px;
+      cursor:pointer;
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      justify-content:center;
+      box-shadow:0 8px 16px rgba(15,106,214,.18);
+      transition:.18s transform,.18s filter;
+      user-select:none;
+    }
+    .btn:hover{transform:translateY(-1px);filter:brightness(1.02)}
+    .btn.secondary{
+      background:#fff;
+      color:var(--text);
+      border-color:var(--line);
+      box-shadow:none;
+    }
+    .btn.ghost{
+      background:transparent;
+      color:var(--text);
+      border-color:var(--line);
+      box-shadow:none;
+    }
+    .layout{
+      display:grid;
+      grid-template-columns:280px minmax(0,1.2fr) minmax(320px,.95fr);
+      gap:14px;
+      padding:0 22px 22px;
+      align-items:start;
+    }
+    .panel{
+      background:rgba(255,255,255,.92);
+      border:1px solid rgba(219,227,238,.8);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+      min-width:0;
+    }
+    .panel-head{
+      padding:14px 16px;
+      border-bottom:1px solid var(--line);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .panel-title{
+      font-size:14px;
+      font-weight:700;
+    }
+    .panel-body{padding:16px}
+    .customers{
+      display:grid;
+      gap:10px;
+    }
+    .customer-card{
+      border:1px solid var(--line);
+      border-radius:12px;
+      padding:12px;
+      background:#fff;
+      cursor:pointer;
+      transition:.15s border-color,.15s transform,.15s box-shadow;
+    }
+    .customer-card:hover{transform:translateY(-1px);box-shadow:0 8px 18px rgba(16,32,51,.06)}
+    .customer-card.active{
+      border-color:rgba(15,106,214,.55);
+      box-shadow:0 0 0 4px rgba(15,106,214,.08);
+    }
+    .row{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .name{
+      font-weight:700;
+      font-size:14px;
+    }
+    .meta{
+      color:var(--muted);
+      font-size:12px;
+      margin-top:4px;
+      line-height:1.5;
+    }
+    .tag-row{
+      display:flex;
+      flex-wrap:wrap;
+      gap:6px;
+      margin-top:10px;
+    }
+    .tag{
+      font-size:11px;
+      padding:4px 8px;
+      border-radius:999px;
+      background:var(--panel-2);
+      color:#415269;
+      border:1px solid var(--line);
+    }
+    .tag.brand{background:rgba(15,106,214,.08);border-color:rgba(15,106,214,.14);color:#0f57ad}
+    .tag.good{background:rgba(21,128,61,.08);border-color:rgba(21,128,61,.15);color:var(--good)}
+    .tag.warn{background:rgba(180,83,9,.08);border-color:rgba(180,83,9,.14);color:var(--warn)}
+    .hero{
+      display:grid;
+      gap:14px;
+    }
+    .hero-top{
+      display:grid;
+      grid-template-columns:1fr auto;
+      gap:14px;
+    }
+    .hero-main{
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:18px;
+      background:
+        linear-gradient(135deg, rgba(15,106,214,.08), rgba(23,163,163,.06)),
+        #fff;
+    }
+    .company{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:12px;
+    }
+    .company h2{
+      margin:0;
+      font-size:24px;
+      line-height:1.18;
+    }
+    .company p{
+      margin:8px 0 0;
+      color:var(--muted);
+      line-height:1.6;
+    }
+    .score{
+      min-width:110px;
+      text-align:right;
+    }
+    .score .value{
+      font-size:28px;
+      font-weight:800;
+      color:var(--brand);
+    }
+    .score .label{
+      color:var(--muted);
+      font-size:12px;
+    }
+    .grid-2{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:12px;
+    }
+    .mini{
+      border:1px solid var(--line);
+      border-radius:12px;
+      background:#fff;
+      padding:14px;
+    }
+    .mini h3, .section h3{
+      margin:0 0 8px;
+      font-size:13px;
+    }
+    .mini ul, .section ul{
+      margin:0;
+      padding-left:18px;
+      color:#304156;
+      line-height:1.6;
+    }
+    .section{
+      border:1px solid var(--line);
+      border-radius:14px;
+      background:#fff;
+      padding:14px;
+    }
+    .section + .section{margin-top:12px}
+    .chips{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+    }
+    .chip{
+      background:#f3f7fb;
+      border:1px solid var(--line);
+      border-radius:12px;
+      padding:8px 10px;
+      font-size:12px;
+      color:#2c3d52;
+    }
+    .chips .chip strong{color:var(--text)}
+    .matrix{
+      display:grid;
+      gap:10px;
+    }
+    .matrix-item{
+      border:1px solid var(--line);
+      border-radius:12px;
+      padding:12px;
+      background:#fff;
+    }
+    .matrix-item .title{
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      font-weight:700;
+      font-size:13px;
+    }
+    .matrix-item .desc{
+      margin-top:8px;
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.5;
+    }
+    .sidebar-note{
+      margin-top:12px;
+      padding:12px;
+      border-radius:12px;
+      background:#f7fbff;
+      border:1px dashed #bfd7f6;
+      color:#34516d;
+      font-size:12px;
+      line-height:1.6;
+    }
+    .import-box{
+      display:grid;
+      gap:10px;
+    }
+    .dropzone{
+      border:1.5px dashed #aac1dc;
+      background:#f9fbff;
+      border-radius:14px;
+      padding:16px;
+      text-align:center;
+      color:#45607d;
+      transition:.15s border-color,.15s background;
+    }
+    .dropzone.dragover{
+      background:#eef6ff;
+      border-color:var(--brand);
+    }
+    .dropzone strong{color:var(--text)}
+    .dropzone small{
+      display:block;
+      margin-top:4px;
+      color:var(--muted);
+    }
+    .import-tabs{
+      display:grid;
+      grid-template-columns:repeat(4,minmax(0,1fr));
+      gap:8px;
+      margin-bottom:6px;
+    }
+    .tab{
+      padding:10px 12px;
+      border-radius:12px;
+      border:1px solid var(--line);
+      background:#fff;
+      cursor:pointer;
+      text-align:center;
+      color:#415269;
+      font-size:13px;
+    }
+    .tab.active{
+      background:rgba(15,106,214,.08);
+      border-color:rgba(15,106,214,.22);
+      color:#0f57ad;
+      font-weight:700;
+    }
+    .textarea{
+      min-height:170px;
+      resize:vertical;
+      line-height:1.5;
+    }
+    .file-row{
+      display:grid;
+      grid-template-columns:1fr auto;
+      gap:8px;
+    }
+    .file-input{
+      display:none;
+    }
+    .progress{
+      height:8px;
+      border-radius:999px;
+      background:#e8eef6;
+      overflow:hidden;
+      border:1px solid var(--line);
+    }
+    .progress > div{
+      height:100%;
+      width:0%;
+      background:linear-gradient(90deg,var(--brand),var(--brand-2));
+      transition:width .2s ease;
+    }
+    .status-line{
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      color:var(--muted);
+      font-size:12px;
+      margin-top:6px;
+    }
+    .template-box{
+      min-height:140px;
+      font-size:12px;
+    }
+    .footer-actions{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-top:10px;
+    }
+    .split{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+    }
+    .muted{
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.5;
+    }
+    .list{
+      display:grid;
+      gap:8px;
+    }
+    .link-row{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      padding:10px 12px;
+      border:1px solid var(--line);
+      border-radius:12px;
+      background:#fff;
+    }
+    .link-row small{
+      color:var(--muted);
+      display:block;
+      margin-top:3px;
+    }
+    .risk{
+      display:grid;
+      gap:8px;
+    }
+    .risk-item{
+      border-left:3px solid var(--brand);
+      padding:10px 12px;
+      background:#f9fbfe;
+      border-radius:10px;
+      border:1px solid var(--line);
+    }
+    .risk-item strong{
+      display:block;
+      margin-bottom:4px;
+      font-size:13px;
+    }
+    .risk-item span{
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.5;
+    }
+    .empty{
+      padding:20px;
+      text-align:center;
+      color:var(--muted);
+      border:1px dashed var(--line);
+      border-radius:12px;
+      background:#fff;
+    }
+    .icon{
+      width:16px;
+      height:16px;
+      display:inline-block;
+      vertical-align:-3px;
+    }
+    /* ---- detail tabs ---- */
+    .detail-tabs{
+      display:flex;
+      gap:4px;
+      margin-bottom:14px;
+      background:var(--panel-2);
+      border-radius:10px;
+      padding:4px;
+    }
+    .detail-tab{
+      flex:1;
+      padding:8px 12px;
+      border-radius:8px;
+      cursor:pointer;
+      font-size:13px;
+      text-align:center;
+      border:1px solid transparent;
+      color:var(--muted);
+      transition:.15s;
+      user-select:none;
+    }
+    .detail-tab.active{
+      background:#fff;
+      border-color:var(--line);
+      color:var(--text);
+      font-weight:600;
+      box-shadow:0 1px 3px rgba(16,32,51,.06);
+    }
+    .detail-tab:hover:not(.active){color:var(--text)}
+    /* ---- collapsible focus ---- */
+    .focus-text{
+      line-height:1.65;
+      color:var(--muted);
+      margin:8px 0 0;
+    }
+    .focus-toggle{
+      display:inline-block;
+      margin-top:6px;
+      font-size:12px;
+      color:var(--brand);
+      cursor:pointer;
+      user-select:none;
+      border:none;
+      background:none;
+      padding:0;
+    }
+    .focus-toggle:hover{text-decoration:underline}
+    /* ---- edit form ---- */
+    .edit-form{
+      display:grid;
+      gap:10px;
+    }
+    .edit-form label{
+      font-size:11px;
+      font-weight:700;
+      color:var(--muted);
+      text-transform:uppercase;
+      letter-spacing:.3px;
+    }
+    .edit-form .input,
+    .edit-form .select,
+    .edit-form .textarea{
+      width:100%;
+      font-size:13px;
+    }
+    .edit-form .textarea{
+      min-height:64px;
+      resize:vertical;
+    }
+    .edit-row{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+    }
+    .edit-row-3{
+      display:grid;
+      grid-template-columns:1fr 1fr 1fr;
+      gap:10px;
+    }
+    .check-group{
+      display:flex;
+      flex-wrap:wrap;
+      gap:6px;
+    }
+    .check-pill{
+      display:flex;
+      align-items:center;
+      gap:6px;
+      padding:6px 10px;
+      border:1px solid var(--line);
+      border-radius:20px;
+      font-size:12px;
+      cursor:pointer;
+      user-select:none;
+      background:#fff;
+      transition:.12s;
+    }
+    .check-pill.checked{
+      background:rgba(15,106,214,.1);
+      border-color:rgba(15,106,214,.35);
+      color:#0f57ad;
+    }
+    .check-pill input{display:none}
+    .edit-actions{
+      display:flex;
+      gap:8px;
+      padding-top:6px;
+      border-top:1px solid var(--line);
+    }
+    .toast{
+      position:fixed;
+      bottom:28px;
+      left:50%;
+      transform:translateX(-50%);
+      background:#102033;
+      color:#fff;
+      padding:10px 24px;
+      border-radius:999px;
+      font-size:13px;
+      z-index:999;
+      opacity:0;
+      pointer-events:none;
+      transition:opacity .25s;
+      box-shadow:0 8px 24px rgba(16,32,51,.25);
+    }
+    .toast.show{opacity:1}
+    .section-collapsible .section-head{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      cursor:pointer;
+      user-select:none;
+    }
+    .section-collapsible .section-body{
+      transition:max-height .25s ease, opacity .2s;
+      overflow:hidden;
+    }
+    .section-collapsible.collapsed .section-body{
+      max-height:0 !important;
+      opacity:0;
+    }
+    .collapse-icon{
+      transition:transform .2s;
+      font-size:12px;
+      color:var(--muted);
+    }
+    .section-collapsible.collapsed .collapse-icon{
+      transform:rotate(-90deg);
+    }
+    /* ---- dashboard ---- */
+    .dash{display:none;gap:16px;padding:0 22px 22px;grid-template-columns:repeat(5,1fr);align-items:start}
+    .dash.active{display:grid}
+    .dash-stat{
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:16px;
+      text-align:center;
+      box-shadow:0 4px 12px rgba(16,32,51,.04);
+    }
+    .dash-stat .num{font-size:28px;font-weight:800;line-height:1.1}
+    .dash-stat .lbl{font-size:11px;color:var(--muted);margin-top:4px}
+    .dash-stat .num.red{color:var(--danger)}
+    .dash-stat .num.green{color:var(--good)}
+    .dash-stat .num.brand{color:var(--brand)}
+    .dash-wide{grid-column:span 3}
+    .dash-half{grid-column:span 2}
+    .dash-full{grid-column:span 5}
+    .dash-panel{
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:16px;
+      box-shadow:0 4px 12px rgba(16,32,51,.04);
+    }
+    .dash-panel h3{margin:0 0 12px;font-size:13px;display:flex;align-items:center;gap:6px}
+    /* funnel */
+    .funnel-row{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      margin-bottom:8px;
+    }
+    .funnel-label{
+      width:42px;
+      font-size:12px;
+      color:var(--muted);
+      text-align:right;
+      flex-shrink:0;
+    }
+    .funnel-bar{
+      flex:1;
+      height:24px;
+      border-radius:6px;
+      background:var(--panel-2);
+      overflow:hidden;
+      position:relative;
+    }
+    .funnel-bar>div{
+      height:100%;
+      border-radius:6px;
+      transition:width .35s ease;
+    }
+    .funnel-bar .f0{background:linear-gradient(90deg,#bfdbfe,#60a5fa)}
+    .funnel-bar .f1{background:linear-gradient(90deg,#93c5fd,#3b82f6)}
+    .funnel-bar .f2{background:linear-gradient(90deg,#818cf8,#6366f1)}
+    .funnel-bar .f3{background:linear-gradient(90deg,#a78bfa,#8b5cf6)}
+    .funnel-bar .f4{background:linear-gradient(90deg,#34d399,#10b981)}
+    .funnel-pct{
+      width:38px;
+      font-size:11px;
+      color:var(--muted);
+      flex-shrink:0;
+      text-align:left;
+    }
+    /* todo list */
+    .todo-item{
+      display:flex;
+      align-items:flex-start;
+      gap:10px;
+      padding:10px 0;
+      border-bottom:1px solid var(--line);
+    }
+    .todo-item:last-child{border-bottom:none}
+    .todo-dot{
+      width:8px;height:8px;
+      border-radius:50%;
+      margin-top:5px;
+      flex-shrink:0;
+    }
+    .todo-dot.overdue{background:var(--danger)}
+    .todo-dot.today{background:var(--warn)}
+    .todo-dot.upcoming{background:var(--brand)}
+    .todo-info{flex:1;min-width:0}
+    .todo-info .title{font-size:13px;font-weight:600;line-height:1.4}
+    .todo-info .meta{font-size:11px;color:var(--muted);margin-top:2px}
+    .todo-date{font-size:11px;color:var(--muted);flex-shrink:0;text-align:right}
+    .todo-date.overdue{color:var(--danger);font-weight:700}
+    /* timeline */
+    .timeline{position:relative;padding-left:24px}
+    .timeline::before{
+      content:"";
+      position:absolute;
+      left:8px;top:4px;bottom:4px;
+      width:2px;
+      background:var(--line);
+      border-radius:1px;
+    }
+    .tl-item{
+      position:relative;
+      padding:10px 12px;
+      margin-bottom:10px;
+      border:1px solid var(--line);
+      border-radius:10px;
+      background:#fff;
+    }
+    .tl-item.done{opacity:.55;background:var(--panel-2)}
+    .tl-item::before{
+      content:"";
+      position:absolute;
+      left:-20px;top:14px;
+      width:10px;height:10px;
+      border-radius:50%;
+      background:var(--brand);
+      border:2px solid #fff;
+      box-shadow:0 0 0 2px var(--brand);
+      z-index:2;
+    }
+    .tl-item.done::before{background:var(--muted);box-shadow:0 0 0 2px var(--muted)}
+    .tl-head{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+    .tl-head .tl-date{font-size:11px;color:var(--muted)}
+    .tl-head .tl-method{font-size:11px;padding:2px 8px;border-radius:999px;background:var(--panel-2);color:var(--muted)}
+    .tl-head .tl-contact{font-size:12px;font-weight:600}
+    .tl-summary{font-size:12px;color:var(--text);line-height:1.5}
+    .tl-next{font-size:11px;color:var(--brand);margin-top:4px}
+    .tl-next .deadline{color:var(--muted);margin-left:4px}
+    .tl-done-tag{font-size:10px;color:var(--good);margin-left:auto}
+    /* contact card */
+    .contact-card{
+      border:1px solid var(--line);
+      border-radius:12px;
+      padding:14px;
+      background:#fff;
+      margin-bottom:10px;
+      display:grid;
+      grid-template-columns:1fr auto;
+      gap:8px;
+    }
+    .contact-card .cc-name{font-size:14px;font-weight:700}
+    .contact-card .cc-role{font-size:12px;color:var(--muted);margin-top:2px}
+    .contact-card .cc-info{
+      font-size:11px;color:var(--muted);
+      display:flex;flex-wrap:wrap;gap:10px;margin-top:6px;
+    }
+    .contact-card .cc-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+    .influence-tag{
+      font-size:11px;
+      padding:3px 8px;
+      border-radius:999px;
+      font-weight:600;
+    }
+    .influence-tag.decision{background:#fee2e2;color:#b91c1c}
+    .influence-tag.evaluator{background:#dbeafe;color:#1d4ed8}
+    .influence-tag.user{background:#d1fae5;color:#065f46}
+    .influence-tag.recommend{background:#fef3c7;color:#92400e}
+    /* contact edit row */
+    .contact-edit-row{
+      border:1px solid var(--line);
+      border-radius:12px;
+      padding:12px;
+      margin-bottom:8px;
+      background:var(--panel-2);
+      display:grid;
+      gap:8px;
+    }
+    .contact-edit-row .ce-header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+    }
+    .contact-edit-row .ce-header span{font-size:12px;font-weight:600;color:var(--muted)}
+    .ce-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+    .ce-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+    .btn-sm{
+      padding:4px 10px;
+      font-size:11px;
+      border-radius:8px;
+      border:1px solid var(--line);
+      background:#fff;
+      cursor:pointer;
+      color:var(--text);
+    }
+    .btn-sm.danger{color:var(--danger);border-color:rgba(185,28,28,.2)}
+    .btn-sm.danger:hover{background:#fef2f2}
+    /* inline followup form */
+    .fu-form{
+      border:2px dashed var(--brand);
+      border-radius:12px;
+      padding:14px;
+      background:rgba(15,106,214,.03);
+      margin-bottom:12px;
+      display:grid;
+      gap:10px;
+    }
+    .fu-form-row{
+      display:grid;
+      grid-template-columns:1fr 1fr 1fr;
+      gap:8px;
+    }
+    .dash-link{
+      color:var(--brand);
+      cursor:pointer;
+      font-size:13px;
+      font-weight:600;
+    }
+    .dash-link:hover{text-decoration:underline}
+    .dash-mini-list{display:grid;gap:6px}
+    .dash-mini-item{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:6px 0;
+      border-bottom:1px solid var(--line);
+      cursor:pointer;
+      transition:.1s;
+    }
+    .dash-mini-item:hover{color:var(--brand)}
+    .dash-mini-item:last-child{border-bottom:none}
+    .dash-mini-item .dmi-name{font-size:13px;font-weight:600}
+    .dash-mini-item .dmi-sub{font-size:11px;color:var(--muted)}
+    .view-toggle{
+      display:flex;
+      background:var(--panel-2);
+      border-radius:10px;
+      padding:3px;
+      border:1px solid var(--line);
+    }
+    .view-toggle-btn{
+      padding:6px 14px;
+      border-radius:8px;
+      border:none;
+      background:transparent;
+      cursor:pointer;
+      font-size:13px;
+      color:var(--muted);
+      transition:.12s;
+      white-space:nowrap;
+    }
+    .view-toggle-btn.active{
+      background:#fff;
+      color:var(--text);
+      font-weight:700;
+      box-shadow:0 1px 3px rgba(16,32,51,.06);
+    }
+    /* ---- action zone ---- */
+    .azone{display:grid;gap:12px}
+    .az-card{border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden;box-shadow:0 2px 8px rgba(16,32,51,.03)}
+    .az-card-head{padding:10px 14px;font-size:12px;font-weight:700;display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line)}
+    .az-card-head.red{background:#fef2f2;color:var(--danger)}
+    .az-card-head.yellow{background:#fffbeb;color:var(--warn)}
+    .az-card-head.green{background:#f0fdf4;color:var(--good)}
+    .az-card-head.blue{background:#eff6ff;color:var(--brand)}
+    .az-item{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line);cursor:pointer;transition:.12s}
+    .az-item:last-child{border-bottom:none}
+    .az-item:hover{background:var(--panel-2)}
+    .az-item .azi-main{flex:1;min-width:0}
+    .az-item .azi-name{font-size:13px;font-weight:700}
+    .az-item .azi-act{font-size:12px;color:var(--text);line-height:1.4;margin-top:2px}
+    .az-item .azi-meta{font-size:11px;color:var(--muted);margin-top:2px}
+    .az-item .azi-badge{font-size:11px;padding:2px 8px;border-radius:999px;white-space:nowrap}
+    .azi-badge.overdue{background:#fee2e2;color:var(--danger)}
+    .azi-badge.stuck{background:#fef3c7;color:var(--warn)}
+    .azi-badge.today{background:#dbeafe;color:var(--brand)}
+    .az-item .azi-btn{padding:6px 12px;font-size:11px;border-radius:8px;border:1px solid var(--brand);color:var(--brand);background:#fff;cursor:pointer;white-space:nowrap;transition:.12s}
+    .az-item .azi-btn:hover{background:var(--brand);color:#fff}
+    /* ---- score breakdown ---- */
+    .score-bars{margin-top:10px}
+    .sb-row{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+    .sb-label{font-size:10px;color:var(--muted);width:52px;text-align:right;flex-shrink:0}
+    .sb-bar{flex:1;height:12px;border-radius:6px;background:#e8eef6;overflow:hidden}
+    .sb-bar>div{height:100%;border-radius:6px;transition:width .3s}
+    .sb-bar .sb-match{background:linear-gradient(90deg,#60a5fa,#3b82f6)}
+    .sb-bar .sb-maturity{background:linear-gradient(90deg,#34d399,#10b981)}
+    .sb-bar .sb-contacts{background:linear-gradient(90deg,#a78bfa,#8b5cf6)}
+    .sb-bar .sb-activity{background:linear-gradient(90deg,#fbbf24,#f59e0b)}
+    .sb-val{font-size:10px;font-weight:700;width:26px;text-align:left;flex-shrink:0}
+    .sb-tip{font-size:10px;color:var(--muted);margin-top:2px;display:block}
+    /* ---- playbook cards ---- */
+    .pb-card{border:1px solid var(--line);border-radius:10px;padding:12px;background:#fafcfe;margin-bottom:8px;position:relative}
+    .pb-card .pb-label{font-size:10px;font-weight:700;color:var(--brand);text-transform:uppercase;letter-spacing:.3px;margin-bottom:4px}
+    .pb-card .pb-text{font-size:12px;color:var(--text);line-height:1.6}
+    .pb-card .pb-copy{position:absolute;top:8px;right:8px;font-size:10px;padding:2px 8px;border-radius:6px;border:1px solid var(--line);background:#fff;cursor:pointer;color:var(--muted);transition:.12s}
+    .pb-card .pb-copy:hover{color:var(--brand);border-color:var(--brand)}
+    /* ---- decision summary ---- */
+    .decision-summary{border:2px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px;background:linear-gradient(135deg,#f8fafc,#f0f4f8)}
+    .ds-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+    .ds-stat{text-align:center;padding:8px;border-radius:8px;background:#fff;border:1px solid var(--line)}
+    .ds-stat .ds-num{font-size:20px;font-weight:800}
+    .ds-stat .ds-lbl{font-size:10px;color:var(--muted)}
+    .ds-stat .ds-num.green{color:var(--good)}
+    .ds-stat .ds-num.yellow{color:var(--warn)}
+    .ds-stat .ds-num.red{color:var(--danger)}
+    .ds-roles{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+    .ds-role{font-size:11px;padding:4px 8px;border-radius:6px;border:1px solid var(--line)}
+    .ds-role.ok{background:#d1fae5;border-color:#a7f3d0;color:#065f46}
+    .ds-role.miss{background:#fee2e2;border-color:#fecaca;color:#991b1b}
+    /* ---- reuse tags ---- */
+    .reuse-tag{font-size:10px;padding:3px 6px;border-radius:6px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af}
+    .sim-reason{font-size:11px;color:var(--muted);margin-top:4px}
+    /* ---- pre-brief ---- */
+    .prebrief{display:grid;gap:10px}
+    .prebrief .p-section{border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff}
+    .prebrief .p-section h4{font-size:12px;margin:0 0 6px;color:var(--brand)}
+    .prebrief .p-section p,.prebrief .p-section li{font-size:12px;line-height:1.6;margin:0}
+    .prebrief .p-section ul{padding-left:16px;margin:4px 0}
+    /* ---- signal light ---- */
+    .signal{display:inline-flex;align-items:center;gap:4px;margin-left:6px}
+    .signal-light{width:10px;height:10px;border-radius:50%}
+    .signal-light.red{background:var(--danger);box-shadow:0 0 6px rgba(185,28,28,.4)}
+    .signal-light.yellow{background:var(--warn);box-shadow:0 0 6px rgba(180,83,9,.4)}
+    .signal-light.green{background:var(--good);box-shadow:0 0 6px rgba(21,128,61,.4)}
+    /* ---- collapsible right panel ---- */
+    .panel-collapse-toggle{cursor:pointer;font-size:12px;color:var(--brand);user-select:none;padding:2px 6px;border-radius:4px;transition:.12s}
+    .panel-collapse-toggle:hover{background:rgba(15,106,214,.06)}
+    .panel.collapsed .panel-body{display:none}
+    .panel.collapsed .panel-head{border-bottom:none}
+    /* ---- layout toggle ---- */
+    .layout-toggle{display:flex;gap:4px;margin-left:8px}
+    .layout-toggle button{width:28px;height:28px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer;font-size:12px;transition:.12s;display:grid;place-items:center}
+    .layout-toggle button.active{background:var(--brand);color:#fff;border-color:var(--brand)}
+    /* ---- dual layout ---- */
+    .layout.dual{grid-template-columns:280px minmax(0,1fr)}
+    .layout.dual .import-panel{display:none}
+    .layout.dual .detail-panel-extras{display:block}
+    .detail-panel-extras{display:none}
+    @media (max-width:1200px){
+      .layout{grid-template-columns:1fr}
+      .toolbar{grid-template-columns:1fr 1fr}
+      .az-item{flex-wrap:wrap}
+    }
+    @media (max-width:760px){
+      .topbar{flex-direction:column;align-items:flex-start}
+      .toolbar{grid-template-columns:1fr}
+      .hero-top,.grid-2,.split{grid-template-columns:1fr}
+      .layout{padding:0 14px 14px}
+      .topbar{padding:14px 14px 10px}
+      .toolbar{padding:0 14px 14px}
+      .ds-grid{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo">鑫</div>
+        <div>
+          <h1>鑫蜂维 · 客户洞察销售台</h1>
+          <div class="sub">钉钉全球首家共创伙伴 | 组织升级 · SaaS应用 · 数字化培训 · 政务解决方案</div>
+        </div>
+      </div>
+      <div class="status-row">
+        <div class="view-toggle" id="viewToggle">
+          <button class="view-toggle-btn active" data-view="dashboard">📊 仪表板</button>
+          <button class="view-toggle-btn" data-view="workspace">💼 工作台</button>
+        </div>
+        <div class="pill">客户数 <strong id="statCustomers">0</strong></div>
+        <div class="pill">产品数 <strong id="statProducts">0</strong></div>
+        <div class="pill">案例数 <strong id="statCases">0</strong></div>
+        <div class="pill">当前聚焦 <strong id="statFocus">-</strong></div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <input id="search" class="input" placeholder="搜索客户、行业、痛点、产品、案例..." />
+      <select id="industryFilter" class="select">
+        <option value="">全部行业</option>
+      </select>
+      <select id="stageFilter" class="select">
+        <option value="">全部阶段</option>
+        <option value="线索">线索</option>
+        <option value="商机">商机</option>
+        <option value="方案">方案</option>
+        <option value="招标">招标</option>
+        <option value="续费">续费</option>
+      </select>
+      <div class="layout-toggle" id="layoutToggle"><button class="active" data-lt="triple" title="三栏布局">Ⅲ</button><button data-lt="dual" title="双栏布局">Ⅱ</button></div><button class="btn" id="newCustomerBtn" title="添加示例客户">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 5v14M5 12h14"></path>
+        </svg>
+        新建客户
+      </button>
+    </div>
+
+    <div class="dash active" id="dashboardView"></div>
+    <div class="layout" id="workspaceView" style="display:none">
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">客户池</div>
+          <button class="btn ghost" id="resetDataBtn" title="恢复示例数据">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v6h6"></path></svg>
+            重置
+          </button>
+        </div>
+        <div class="panel-body">
+          <div class="customers" id="customerList"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">客户详情</div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <div class="muted" id="lastUpdate"></div>
+            <button class="btn ghost" id="editCustomerBtn" style="padding:6px 12px;font-size:12px" title="编辑当前客户档案">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+              编辑
+            </button>
+          </div>
+        </div>
+        <div class="panel-body hero" id="detailView"></div>
+        <div class="detail-panel-extras" id="detailExtras"></div>
+      </div>
+
+      <div class="panel import-panel" id="importPanel">
+        <div class="panel-head">
+          <div class="panel-title">导入与推荐</div>
+          <span class="panel-collapse-toggle" id="toggleImportPanel">折叠 ▸</span>
+          <div class="muted">粘贴智能体生成的 JSON</div>
+        </div>
+        <div class="panel-body">
+          <div class="import-box">
+            <div class="import-tabs">
+              <div class="tab active" data-tab="customers">客户导入</div>
+              <div class="tab" data-tab="products">产品导入</div>
+              <div class="tab" data-tab="knowledge">案例导入</div>
+              <div class="tab" data-tab="video">视频导入</div>
+            </div>
+            <div class="dropzone" id="dropzone">
+              <strong>把杂乱资料先交给右下角 Dify 智能体</strong>
+              <small>让智能体按下方客户档案模板输出 JSON，再复制到文本框导入。文件上传只作为本地兜底解析。</small>
+            </div>
+            <div class="file-row">
+              <input id="fileInput" class="file-input" type="file" accept=".txt,.md,.docx,.pdf,.mp4,.webm" multiple />
+              <textarea id="importText" class="textarea" spellcheck="false"></textarea>
+              <button class="btn secondary" id="pickFileBtn">选文件</button>
+            </div>
+            <textarea id="customerTemplate" class="textarea template-box" spellcheck="false"></textarea>
+            <div class="footer-actions">
+              <button class="btn" id="importBtn">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="M7 10l5 5 5-5"></path><path d="M12 15V3"></path></svg>
+                导入数据
+              </button>
+              <button class="btn secondary" id="copyTemplateBtn">复制模板给智能体</button>
+              <button class="btn secondary" id="fillDemoBtn">填入示例</button>
+            </div>
+            <div class="progress" aria-hidden="true"><div id="importProgress"></div></div>
+            <div class="status-line">
+              <span id="importStatus">等待上传</span>
+              <span id="importCount">0 个文件</span>
+            </div>
+            <div class="sidebar-note" id="importHint"></div>
+          </div>
+
+          <div class="section" style="margin-top:14px">
+            <h3>相似客户网络</h3>
+            <div class="list" id="similarList"></div>
+          </div>
+
+          <div class="section">
+            <h3>下一步建议</h3>
+            <div class="risk" id="nextActions"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script type="module">
+import * as pdfjsLib from "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.mjs";
+
+    pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.worker.mjs";
+    const JSZip = window.JSZip;
+    const Tesseract = window.Tesseract;
+
+    const demoState = {
+      products: [
+        {
+          id: "P1",
+          name: "鑫家族 SaaS 工具包",
+          category: "SaaS应用",
+          value: "云社区、鑫资产、鑫支出等系列工具，覆盖企业协同办公、资产管理、费用管控场景。",
+          scenes: ["企业协同办公", "资产管理数字化", "费用支出管控", "组织在线化"],
+        },
+        {
+          id: "P2",
+          name: "数字化组织升级方案",
+          category: "组织升级",
+          value: "基于钉钉生态的组织架构优化、流程再造与数字化管理师培训，配套《数字化组织打造》方法论。",
+          scenes: ["组织架构优化", "管理流程线上化", "数字化管理师培育", "企业培训体系搭建"],
+        },
+        {
+          id: "P3",
+          name: "政企数字化解决方案",
+          category: "政务数字化",
+          value: "平安钉基层治理平台 + 政务大模型，覆盖公安、街道、城市运营中心的数字化建设。",
+          scenes: ["基层治理数字化", "平安钉部署", "政务大模型应用", "数字化城市运营"],
+        },
+        {
+          id: "P4",
+          name: "共享CIO & 数字化培训",
+          category: "咨询服务",
+          value: "共享CIO计划为企业提供按需的数字化战略规划；数字化管理师培训（人社部教材指定培育机构）。",
+          scenes: ["数字化战略咨询", "共享CIO驻场", "数字化管理师认证", "企业管理层培训"],
+        },
+        {
+          id: "P5",
+          name: "数字化城市运营中心",
+          category: "城市数字化",
+          value: "与地方政府共建数字化运营中心，输出基层治理、企业服务、政务协同等能力，已在宿州、景德镇、庆阳等多地落地。",
+          scenes: ["城市运营中心建设", "政务协同平台", "基层治理数字化", "区域产业赋能"],
+        },
+      ],
+      customers: [
+        {
+          id: "C1",
+          name: "东方航空",
+          industry: "航空运输",
+          city: "上海",
+          stage: "商机",
+          size: "10000+人",
+          owner: "大客户一部",
+          focus: "大型航司，多个分子公司和业务板块（客运、货运、地服、维修）组织协同效率待提升。希望基于钉钉生态实现集团级组织在线和管理流程数字化。",
+          pains: ["集团多板块组织协同难", "管理审批流程依赖线下", "一线员工数字化工具覆盖不足", "需要数字化管理人才梯队"],
+          opportunities: ["集团组织架构在线化", "移动审批与协同平台", "数字化管理师批量培训", "共享CIO提供战略规划"],
+          recommendation: "以钉钉组织升级为基础，打包数字化管理师培训+共享CIO，先做航司总部试点再推广至分子公司。",
+          products: ["P2", "P4"],
+          cases: ["杭州公安组织在线化项目", "顾家家居数字化管理升级"],
+          similar: ["C7", "C5"],
+          score: 88,
+          stageHistory: [
+                    {
+                              "stage": "线索",
+                              "date": "2026-05-10"
+                    },
+                    {
+                              "stage": "商机",
+                              "date": "2026-06-10"
+                    }
+          ],
+          reusableAssets: [
+                  "民航业组织升级方案模板",
+                  "集团级钉钉部署话术",
+                  "数字化管理师培训课程大纲",
+                  "多法人主体协同架构设计"
+          ],
+          playbook: {
+                    "opener": "刘总您好，我们是钉钉全球首家共创伙伴鑫蜂维，已服务160万+企业。东航的集团协同需求我们非常理解——之前帮杭州公安做了类似的组织在线化，效果很好。",
+                    "questions": [
+                              "目前各分子公司的协同平台是什么？是否统一？",
+                              "管理层对数字化人才培养有时间表吗？",
+                              "民航业合规方面有哪些特殊要求需要适配？",
+                              "决策流程是怎样的？谁最终拍板？",
+                              "有没有看过其他航司的数字化案例？"
+                    ],
+                    "followupMsg": "刘总好，上次交流后我们整理了民航业组织升级方案和杭州公安的案例，方便的话本周内安排一次详细沟通？",
+                    "recommendedProduct": "优先推P2数字化组织升级方案+P4共享CIO，以管理师培训为切入点建立信任",
+                    "avoidProduct": "暂不推P3政务方案（航司不适用），等信任建立后再推P1鑫家族工具包",
+                    "referenceCase": "杭州公安的组织在线化是最接近的案例——同样是大型机构、多层级组织、高合规要求"
+          },
+          contacts: [
+            { name: "刘建国", role: "CIO / 信息技术部总经理", phone: "138xxxx6101", email: "liujg@ceair.com", style: "战略型，关注顶层设计和长期ROI", opinion: "认可钉钉生态价值，但对航空业特殊合规要求有顾虑", influence: "决策者" },
+            { name: "张颖", role: "人力资源部副总经理", phone: "136xxxx6102", email: "zhangying@ceair.com", style: "注重员工体验和组织文化落地", opinion: "急需数字化管理人才培养体系，推动力度大", influence: "评估者" },
+          ],
+          followUps: [
+            { id: "FU1", date: "2026-06-10", method: "拜访", contact: "刘建国", summary: "首次拜访东航CIO。介绍了鑫蜂维作为钉钉共创伙伴的背景和数字化组织升级方案。刘总认可钉钉生态，但提出民航业合规和数据安全要求，需要定制化方案。", nextStep: "整理民航业合规方案和杭州公安等政务标杆案例", deadline: "2026-06-20", done: true },
+            { id: "FU2", date: "2026-06-22", method: "会议", contact: "张颖", summary: "与东航HR团队会议。对方正在规划管理层数字化能力提升项目，对我方数字化管理师培训非常感兴趣。提出可先做管理层试点培训。", nextStep: "提交数字化管理师培训方案和报价", deadline: "2026-07-05", done: false },
+          ]
+        },
+        {
+          id: "C2",
+          name: "杭州公安",
+          industry: "政务",
+          city: "杭州",
+          stage: "续费",
+          size: "5000+人",
+          owner: "政企事业部",
+          focus: "平安钉基层治理平台已在杭州多个区县上线运行。当前需求是平台功能迭代升级，以及将成功经验复制到省内其他地市。同时关注政务大模型能力。",
+          pains: ["现有平台功能需迭代", "新地市复制需定制化适配", "基层民警数字化使用习惯待加强", "数据互通和跨部门协同不足"],
+          opportunities: ["平安钉版本升级", "杭州市外复制推广", "政务大模型接入试点", "基层数字化培训"],
+          recommendation: "以续费为契机推进版本升级，用杭州样板撬动省内其他地市，将庆阳政务大模型经验复用。",
+          products: ["P3", "P4"],
+          cases: ["庆阳政务大模型发布", "景德镇数字化运营中心", "宿州政府数字化建设"],
+          similar: ["C6"],
+          score: 92,
+          stageHistory: [
+                    {
+                              "stage": "商机",
+                              "date": "2025-08-15"
+                    },
+                    {
+                              "stage": "方案",
+                              "date": "2025-12-01"
+                    },
+                    {
+                              "stage": "招标",
+                              "date": "2026-03-20"
+                    },
+                    {
+                              "stage": "续费",
+                              "date": "2026-06-15"
+                    }
+          ],
+          reusableAssets: [
+                  "平安钉版本升级方案结构",
+                  "政务客户汇报PPT模板",
+                  "基层治理ROI测算模型",
+                  "地市级复制推广SOP"
+          ],
+          playbook: {
+                    "opener": "王处长，平安钉在杭州的几个区运行快两年了，效果有目共睹。我们现在帮庆阳做了政务大模型，这块能力也可以赋能杭州。",
+                    "questions": [
+                              "当前版本还有哪些功能需要迭代？",
+                              "基层民警的使用反馈收集了吗？",
+                              "宁波、温州的推广是否需要省厅层面的支持？",
+                              "政务大模型在公安场景的落地优先级怎么排？"
+                    ],
+                    "followupMsg": "王处长好，已整理好版本升级清单和宁波推广方案初稿，下周方便碰一下吗？",
+                    "recommendedProduct": "P3平安钉版本升级为核心，P5城市运营中心模式推广到省内其他地市",
+                    "avoidProduct": "暂不推P1鑫家族（政务场景匹配度低）",
+                    "referenceCase": "庆阳政务大模型是最新的标杆——从平安钉延伸到AI能力，证明我们不只是做工具"
+          },
+          contacts: [
+            { name: "王强", role: "科信处处长", phone: "139xxxx7101", email: "", style: "务实型，关心系统稳定性和实战效果", opinion: "对平安钉效果满意，支持版本升级和推广", influence: "决策者" },
+            { name: "李警官", role: "基层派出所副所长", phone: "135xxxx7102", email: "", style: "一线视角，关注操作便捷性和出警效率", opinion: "肯定平安钉对基层减负的作用，建议优化移动端体验", influence: "使用者" },
+          ],
+          followUps: [
+            { id: "FU3", date: "2026-06-15", method: "会议", contact: "王强", summary: "续费沟通会。王处长认可平安钉运行效果，同意续费。重点讨论了版本升级计划：增加AI辅助研判、跨区域协同等功能。提出希望协助将平安钉推广至宁波、温州。", nextStep: "提交版本升级方案和宁波推广计划", deadline: "2026-07-10", done: false },
+            { id: "FU4", date: "2026-06-25", method: "拜访", contact: "李警官", summary: "走访基层派出所了解实际使用情况。一线反馈操作便捷性问题，希望优化移动端。已记录改进点纳入下一版需求。", nextStep: "整理基层使用反馈并纳入产品优化清单", deadline: "2026-07-03", done: false },
+          ]
+        },
+        {
+          id: "C3",
+          name: "大众汽车（中国）",
+          industry: "汽车制造",
+          city: "上海",
+          stage: "方案",
+          size: "10000+人",
+          owner: "大客户一部",
+          focus: "德资车企在华拥有多家合资工厂和销售网络。外资企业对中国本地数字化生态（钉钉/企业微信）的适配需求强烈，需要兼顾全球SAP/Teams与本地钉钉的协同。",
+          pains: ["全球系统与中国本地生态割裂", "合资工厂管理流程不统一", "供应商协同数字化程度低", "外企对数据合规要求极高"],
+          opportunities: ["钉钉本地化协同平台搭建", "供应商链数字化协同", "管理层数字化思维培训", "中德系统数据互通方案"],
+          recommendation: "以钉钉本地协同为切入点，搭配共享CIO提供中外系统衔接方案，先在一家合资工厂做试点。",
+          products: ["P2", "P4", "P1"],
+          cases: ["东方航空组织升级方案", "北部湾港集团协同平台"],
+          similar: ["C1", "C5"],
+          score: 79,
+          stageHistory: [
+                    {
+                              "stage": "线索",
+                              "date": "2026-04-01"
+                    },
+                    {
+                              "stage": "方案",
+                              "date": "2026-06-18"
+                    }
+          ],
+          reusableAssets: [
+                  "外企钉钉部署合规白皮书",
+                  "SAP与钉钉对接技术方案",
+                  "制造业组织升级案例集",
+                  "中德双语项目管理模板"
+          ],
+          playbook: {
+                    "opener": "Markus, we're Alibaba DingTalk's first co-creation partner. We understand the challenge of bridging global SAP/Teams with local DingTalk ecosystem. Our approach has worked for large Chinese organizations and we can adapt it with the compliance standards you need.",
+                    "questions": [
+                              "What's the current status of your China digitalization roadmap?",
+                              "Which JV plant would be the best pilot candidate?",
+                              "What are the must-have compliance and data security requirements?",
+                              "Who else in the global IT team needs to be involved in this decision?",
+                              "What's the timeline for making a decision on a local collaboration platform?"
+                    ],
+                    "followupMsg": "Hi Markus, following up on our discussion about SAP-DingTalk integration. Our technical team has prepared a preliminary approach document. Would next week work for a technical deep-dive?",
+                    "recommendedProduct": "P2数字化组织升级（中外协同方案）切入，P4共享CIO提供长期规划",
+                    "avoidProduct": "暂不推P3政务方案，P5城市运营中心与外资车企场景不匹配",
+                    "referenceCase": "东方航空同样面临多系统协同+合规需求，可以作为外资视角的参考"
+          },
+          contacts: [
+            { name: "Markus Weber", role: "VP of Digital Transformation", phone: "", email: "m.weber@vw.com.cn", style: "德式严谨，关注合规和全球标准衔接", opinion: "认可钉钉本地化价值，但需要证明数据安全和SAP对接可行性", influence: "决策者" },
+            { name: "陈晓东", role: "IT总监", phone: "138xxxx8102", email: "chenxd@vw.com.cn", style: "平衡中外需求，推动本地化落地", opinion: "认为如果成功将大幅提升工厂协同效率，愿意推动试点", influence: "推荐者" },
+          ],
+          followUps: [
+            { id: "FU5", date: "2026-06-18", method: "拜访", contact: "Markus Weber", summary: "用英文介绍了鑫蜂维作为钉钉共创伙伴的背景和制造业案例。Markus最关心数据合规和SAP对接能力。我们承诺安排技术团队做技术验证。", nextStep: "协调技术团队准备SAP对接方案和合规文档", deadline: "2026-07-08", done: false },
+          ]
+        },
+        {
+          id: "C4",
+          name: "天津银行",
+          industry: "金融",
+          city: "天津",
+          stage: "招标",
+          size: "5000+人",
+          owner: "金融行业部",
+          focus: "城商行数字化转型需求，涵盖内部协同升级、网点数字化管理和员工技能提升。正在招标采购数字化管理平台和配套培训服务，竞品包括传统IT咨询公司。",
+          pains: ["总行与网点协同效率低", "员工数字化技能不足", "传统IT供应商方案偏重系统轻组织", "监管合规要求严格"],
+          opportunities: ["全行组织在线和协同升级", "鑫家族SaaS覆盖资产管理", "数字化管理师培训（合规认可）", "共享CIO提供长期规划"],
+          recommendation: "以人社部背书的管理师培训作为差异化竞争点，搭配鑫资产SaaS切入网点管理场景。强调「数字化组织提升」差异化定位。",
+          products: ["P1", "P2", "P4"],
+          cases: ["杭州公安平安钉项目", "朝阳实业数字化培训"],
+          similar: ["C2"],
+          score: 85,
+          stageHistory: [
+                    {
+                              "stage": "线索",
+                              "date": "2026-03-01"
+                    },
+                    {
+                              "stage": "商机",
+                              "date": "2026-05-15"
+                    },
+                    {
+                              "stage": "招标",
+                              "date": "2026-06-20"
+                    }
+          ],
+          reusableAssets: [
+                  "金融行业投标文件模板",
+                  "银行网点数字化管理方案",
+                  "人社部培训资质证明文件",
+                  "鑫资产金融行业适配方案"
+          ],
+          playbook: {
+                    "opener": "赵行长，我们作为人社部《数字化管理师》教材的编写单位和指定培育机构，在为金融机构提供培训方面有独特优势。同时我们的鑫资产SaaS可以覆盖网点资产管理场景。",
+                    "questions": [
+                              "本次招标的评标权重分布是怎样的？",
+                              "除了协同和培训，资产管理是否也在本次采购范围内？",
+                              "金融同业有没有参考案例需求？",
+                              "监管合规方面有哪些额外的技术和资质要求？",
+                              "项目启动的时间节点和预算范围方便透露吗？"
+                    ],
+                    "followupMsg": "赵行长好，我们整理了金融行业适配方案和人社部培训资质文件，已按招标要求准备。有任何需要补充的材料随时告诉我。",
+                    "recommendedProduct": "P4培训为核心差异化竞争点，P1鑫资产覆盖网点管理场景，P2组织升级配套",
+                    "avoidProduct": "避免过度推销P3政务方案（银行≠政府），控制在P1+P2+P4范围内",
+                    "referenceCase": "人社部教材资质是独有的信任背书，竞品无法复制；朝阳实业的培训案例可以作为同业参考"
+          },
+          contacts: [
+            { name: "赵行长", role: "副行长 / 分管科技", phone: "139xxxx9101", email: "", style: "关注监管合规和行业标杆案例", opinion: "认可鑫蜂维的钉钉生态优势，希望看到金融同业案例", influence: "决策者" },
+            { name: "马明", role: "科技部总经理", phone: "137xxxx9102", email: "maming@tccb.com.cn", style: "技术型，关注系统对接和安全性", opinion: "倾向传统IT方案，对SaaS模式有顾虑", influence: "评估者" },
+          ],
+          followUps: [
+            { id: "FU6", date: "2026-06-20", method: "拜访", contact: "赵行长", summary: "招标需求沟通会。明确了三大需求：协同升级、资产管理、员工培训。我方人社部教材资质成为亮点。赵行长希望看到金融行业实际案例。", nextStep: "整理金融行业可参考案例（朝阳实业等），准备投标文件", deadline: "2026-07-12", done: false },
+            { id: "FU7", date: "2026-06-26", method: "电话", contact: "马明", summary: "与技术部沟通系统对接细节。马总对数据安全和SaaS部署模式有疑虑，需要提供详细的技术白皮书和安全认证材料。", nextStep: "发送技术白皮书和ISO安全认证", deadline: "2026-07-02", done: false },
+          ]
+        },
+        {
+          id: "C5",
+          name: "顾家家居",
+          industry: "家居制造",
+          city: "杭州",
+          stage: "商机",
+          size: "3000-5000人",
+          owner: "大客户二部",
+          focus: "杭州本地家居龙头企业，全国数千家门店+制造基地+海外业务。需要将总部、门店和制造端拉通到统一办公协同平台，并建立管理干部数字化能力体系。",
+          pains: ["总部-门店-制造端协同割裂", "经销商和门店管理依赖手工", "管理干部数字化意识薄弱", "快速扩张中组织能力跟不上"],
+          opportunities: ["统一办公协同平台（钉钉+鑫家族）", "门店数字化管理", "经销商协同在线化", "管理干部数字化培训"],
+          recommendation: "以鑫蜂维「杭州本地+钉钉共创」身份拉近距离，先做总部组织升级试点，再推向门店和经销商网络。",
+          products: ["P1", "P2", "P4"],
+          cases: ["东方航空组织升级", "北部湾港集团协同平台"],
+          similar: ["C1", "C6"],
+          score: 83,
+          stageHistory: [
+                    {
+                              "stage": "线索",
+                              "date": "2026-05-20"
+                    },
+                    {
+                              "stage": "商机",
+                              "date": "2026-06-24"
+                    }
+          ],
+          reusableAssets: [
+                  "家居制造业门店管理方案",
+                  "管理干部数字化培训课件",
+                  "钉钉+鑫资产门店场景Demo",
+                  "本地企业服务案例集"
+          ],
+          playbook: {
+                    "opener": "顾总，我们都是杭州企业，又是钉钉生态的深度合作伙伴。家居行业门店管理的痛点我们很熟悉，之前帮东航和北部湾港做了组织升级，方法论可以直接复用。",
+                    "questions": [
+                              "目前门店和总部用什么方式沟通和报数据？",
+                              "经销商的管理是松散的还是有系统支撑？",
+                              "100人管理干部培训的时间节点？",
+                              "有没有考虑把经销商也纳入培训体系？",
+                              "IT基础设施方面有什么限制吗？"
+                    ],
+                    "followupMsg": "顾总好，上次讨论的100人管理干部培训方案已经准备好了，包括课程大纲和讲师安排。7月中旬前签约的话，8月就可以开课。方便确认一下签约流程吗？",
+                    "recommendedProduct": "P2组织升级+管理干部培训为核心，P1鑫资产切入门店设备管理",
+                    "avoidProduct": "暂不推P3政务和P5城市运营中心，家居企业场景不匹配",
+                    "referenceCase": "以杭州本地企业身份建立信任——'我们就在余杭，随时可以过来'"
+          },
+          contacts: [
+            { name: "顾总", role: "副总裁 / 分管信息化", phone: "136xxxx0101", email: "", style: "本土企业家风格，看重实际效果和行业案例", opinion: "认可鑫蜂维的钉钉共创背景，愿意从培训切入合作", influence: "决策者" },
+          ],
+          followUps: [
+            { id: "FU8", date: "2026-06-12", method: "会议", contact: "顾总", summary: "本地企业家联谊会上认识顾总，对方主动询问钉钉组织升级方案。已初步介绍鑫蜂维能力和客户案例（东航、杭州公安），顾总表示高度兴趣。", nextStep: "安排正式拜访，带上东航和家居行业案例", deadline: "2026-06-28", done: true },
+            { id: "FU9", date: "2026-06-24", method: "拜访", contact: "顾总", summary: "正式拜访顾家家居。深入了解了其门店管理痛点，现场演示了钉钉+鑫资产的门店管理场景。顾总当场确定要做管理干部培训试点，100人规模。", nextStep: "提交管理干部培训方案和报价，7月中旬前签约", deadline: "2026-07-08", done: false },
+          ]
+        },
+        {
+          id: "C6",
+          name: "北部湾港集团",
+          industry: "港口物流",
+          city: "南宁",
+          stage: "线索",
+          size: "5000+人",
+          owner: "政企事业部",
+          focus: "广西最大港口集团，下辖防城港、北海、钦州三大港区。正在推进智慧港口和数字化转型，关注港区协同、安全生产数字化和供应链管理。可对接数字化城市运营中心模式。",
+          pains: ["多港区协同管理效率低", "安全生产数字化需求迫切", "供应链上下游数字化程度低", "数字化人才储备不足"],
+          opportunities: ["港区协同办公平台", "安全生产数字化（平安钉延伸）", "供应链数字化协同", "广西数字化运营中心合作"],
+          recommendation: "利用广西数字化运营中心的机会切入，先以安全生产场景做试点，再扩展到港区协同和供应链管理。",
+          products: ["P3", "P5", "P2"],
+          cases: ["庆阳政务大模型", "宿州政府数字化建设", "景德镇数字化运营中心"],
+          similar: ["C2"],
+          score: 74,
+          stageHistory: [
+                    {
+                              "stage": "线索",
+                              "date": "2026-06-22"
+                    }
+          ],
+          reusableAssets: [
+                  "港口安全生产数字化方案",
+                  "城市运营中心合作框架",
+                  "广西数字化市场调研报告",
+                  "智慧港口案例集"
+          ],
+          playbook: {
+                    "opener": "黄主任您好，感谢通过庆阳项目了解到我们。北部湾港的多港区协同和安全生产需求，和我们帮杭州公安做基层治理的经验非常契合。庆阳的政务大模型能力也可以迁移到港口场景。",
+                    "questions": [
+                              "防城港、北海、钦州三港区目前的协同平台是什么？",
+                              "安全生产方面目前最大的痛点是什么？有没有发生过需要追责的事故？",
+                              "集团对数字化转型的整体预算和规划周期？",
+                              "决策流程是怎样的？需要哪些部门参与？",
+                              "有没有考虑过和地方政府共建数字化运营中心？"
+                    ],
+                    "followupMsg": "黄主任好，我们整理了一份港口安全生产数字化方案和庆阳项目案例。7月初方便的话我们过来当面交流，也看看港区的实际情况。",
+                    "recommendedProduct": "P3平安钉经验延伸做安全生产数字化试点，P5数字化城市运营中心长期布局",
+                    "avoidProduct": "暂不推P1和P4（客户尚未建立信任，先以场景切入）",
+                    "referenceCase": "庆阳政务大模型是最接近的案例——从区县级到地市级，从治理到产业赋能"
+          },
+          contacts: [
+            { name: "黄海波", role: "信息中心主任", phone: "137xxxx1101", email: "", style: "技术背景，关注方案的实用性和可落地性", opinion: "对安全生产数字化最感兴趣，认为这是刚需场景", influence: "推荐者" },
+            { name: "林副主席", role: "集团副总裁", phone: "139xxxx1102", email: "", style: "有魄力，推动集团数字化转型", opinion: "认可我们的政务数字化经验可迁移到港口场景，支持推进", influence: "决策者" },
+          ],
+          followUps: [
+            { id: "FU10", date: "2026-06-22", method: "电话", contact: "黄海波", summary: "首次电话接触（北部湾通过庆阳项目了解到鑫蜂维）。黄主任介绍了三大港区的基本情况和数字化转型诉求，最迫切的是安全生产数字化。约定7月初拜访。", nextStep: "准备港口安全生产数字化方案和庆阳案例材料", deadline: "2026-07-06", done: false },
+          ]
+        },
+        {
+          id: "C7",
+          name: "上海地铁",
+          industry: "城市交通",
+          city: "上海",
+          stage: "方案",
+          size: "10000+人",
+          owner: "大客户一部",
+          focus: "上海城市轨道交通运营方，多条线路和多个运维基地。需要提升多线路协同调度效率、设备资产管理数字化、一线员工培训体系升级。",
+          pains: ["多线路多基地协同调度复杂", "设备资产种类多、管理分散", "一线员工培训周期长、效率低", "应急响应协同需提升"],
+          opportunities: ["运营协同数字化平台", "鑫资产覆盖设备全生命周期", "数字化管理师批量培训", "应急预案在线化"],
+          recommendation: "以鑫资产设备管理和员工培训为双切入点，配合共享CIO提供顶层规划。引用东航和杭州公安的组织升级案例。",
+          products: ["P1", "P2", "P4"],
+          cases: ["东方航空组织升级", "杭州公安平安钉", "北部湾港协同平台"],
+          similar: ["C1", "C6"],
+          score: 78,
+          stageHistory: [
+                    {
+                              "stage": "线索",
+                              "date": "2026-06-01"
+                    },
+                    {
+                              "stage": "方案",
+                              "date": "2026-06-28"
+                    }
+          ],
+          reusableAssets: [
+                  "城市轨道交通协同方案",
+                  "设备资产全生命周期管理方案",
+                  "一线员工培训体系设计",
+                  "应急预案在线化方案"
+          ],
+          playbook: {
+                    "opener": "徐主任，东航和上海地铁都是上海的大型交通企业，我们在帮东航做组织升级的过程中积累了不少经验。地铁的设备资产管理场景和一线员工培训，正好可以用我们的鑫资产和管理师培训来覆盖。",
+                    "questions": [
+                              "目前设备的维保和巡检是怎么管理的？",
+                              "新员工从入职到独立上岗需要多长时间？",
+                              "有没有考虑过用数字化手段缩短培训周期？",
+                              "应急演练的频率和形式是怎样的？是否在线化？",
+                              "申通地铁集团层面有没有统一的数字化规划？"
+                    ],
+                    "followupMsg": "徐主任好，上次讨论的设备管理和员工培训方案初稿已完成。下周安排一次详细方案沟通，我们带上技术同事一起。",
+                    "recommendedProduct": "P1鑫资产设备管理切入，P2管理师培训为辅，P4共享CIO提供长期规划",
+                    "avoidProduct": "暂不推P3政务（地铁≠公安），P5城市运营中心（上海已有成熟数字城市体系）",
+                    "referenceCase": "东航的组织升级案例是上海本地标杆——同样是大型交通企业、高安全要求、多基地协同"
+          },
+          contacts: [
+            { name: "徐伟", role: "运管中心副主任", phone: "135xxxx5101", email: "xuw@shmetro.com", style: "运营导向，关注效率和稳定性", opinion: "对鑫资产设备管理功能有初步兴趣，但需要看到地铁行业适用性", influence: "评估者" },
+          ],
+          followUps: [
+            { id: "FU11", date: "2026-06-28", method: "会议", contact: "徐伟", summary: "与上海地铁运管中心首次方案交流会。徐主任对设备全生命周期管理最有兴趣，另外提到新员工培训效率问题。约定两周内提供定制方案。", nextStep: "提供面向地铁行业的鑫资产+培训定制方案", deadline: "2026-07-12", done: false },
+          ]
+        },
+      ],
+      importMode: "customers"
+    };
+
+    const state = structuredClone(demoState);
+    let activeId = state.customers[0].id;
+    let editingId = null;
+    let detailTab = "overview";
+    let editSnapshot = null;
+    let viewMode = "dashboard";
+    let layoutMode = "triple";
+
+    const els = {
+      customerList: document.getElementById("customerList"),
+      detailView: document.getElementById("detailView"),
+      search: document.getElementById("search"),
+      industryFilter: document.getElementById("industryFilter"),
+      stageFilter: document.getElementById("stageFilter"),
+      statCustomers: document.getElementById("statCustomers"),
+      statProducts: document.getElementById("statProducts"),
+      statCases: document.getElementById("statCases"),
+      statFocus: document.getElementById("statFocus"),
+      similarList: document.getElementById("similarList"),
+      nextActions: document.getElementById("nextActions"),
+      importText: document.getElementById("importText"),
+      importHint: document.getElementById("importHint"),
+      lastUpdate: document.getElementById("lastUpdate"),
+      dropzone: document.getElementById("dropzone"),
+      fileInput: document.getElementById("fileInput"),
+      importProgress: document.getElementById("importProgress"),
+      importStatus: document.getElementById("importStatus"),
+      importCount: document.getElementById("importCount"),
+      customerTemplate: document.getElementById("customerTemplate"),
+      editCustomerBtn: document.getElementById("editCustomerBtn"),
+      dashboardView: document.getElementById("dashboardView"),
+      workspaceView: document.getElementById("workspaceView"),
+    };
+
+    const customerProfileTemplate = `请把我发给你的杂乱客户资料整理成下面 JSON。要求：
+1. 只输出 JSON，不要输出解释文字。
+2. 只提取资料中有依据的关键信息，不要把原文整段塞进字段。
+3. 视频/访谈/介绍材料中如果出现公司名称、主营业务、数字化建设诉求、痛点、项目机会，请优先提取这些内容。
+4. 不确定的信息填空字符串或空数组，不要编造。
+
+{
+  "name": "客户公司名称",
+  "industry": "行业",
+  "city": "城市/区域",
+  "stage": "线索/商机/方案/招标/续费",
+  "size": "企业规模",
+  "owner": "负责人",
+  "focus": "100字以内公司介绍和销售关注摘要",
+  "pains": ["痛点1", "痛点2", "痛点3"],
+  "opportunities": ["需求/机会点1", "需求/机会点2"],
+  "recommendation": "面向销售的下一步打法和推荐方案",
+  "products": ["P1-P5可匹配产品ID"],
+  "cases": ["可引用案例"],
+  "similar": ["相似客户ID"],
+  "score": 70
+}
+
+// 鑫蜂维产品体系：P1=鑫家族SaaS工具包(云社区/鑫资产/鑫支出) P2=数字化组织升级方案 P3=政企数字化解决方案(平安钉/政务大模型) P4=共享CIO&数字化培训 P5=数字化城市运营中心
+`;
+
+    const icon = {
+      arrow: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>',
+      link: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 1 0-7l1.5-1.5a5 5 0 0 1 7 7L17.5 13"></path><path d="M14 11a5 5 0 0 1 0 7L12.5 19.5a5 5 0 1 1-7-7L7.5 11"></path></svg>',
+      search: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>'
+    };
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function nowStamp() {
+      return new Date().toLocaleString("zh-CN", { hour12: false });
+    }
+
+    function setImportProgress(ratio, text) {
+      els.importProgress.style.width = `${Math.max(0, Math.min(100, ratio * 100))}%`;
+      if (text) els.importStatus.textContent = text;
+    }
+
+    function detectFileKind(file) {
+      const name = file.name.toLowerCase();
+      if (name.endsWith(".docx")) return "docx";
+      if (name.endsWith(".pdf")) return "pdf";
+      if (name.endsWith(".mp4") || name.endsWith(".webm")) return "video";
+      if (name.endsWith(".md") || name.endsWith(".txt")) return "text";
+      return "text";
+    }
+
+    async function readTextFile(file) {
+      return await file.text();
+    }
+
+    async function readDocxFile(file) {
+      const buffer = await file.arrayBuffer();
+      const zip = await JSZip.loadAsync(buffer);
+      const xml = await zip.file("word/document.xml")?.async("text");
+      if (!xml) return "";
+      const doc = new DOMParser().parseFromString(xml, "application/xml");
+      const texts = [...doc.querySelectorAll("w\\:t, t")].map(n => n.textContent || "");
+      return texts.join(" ").replace(/\s+/g, " ").trim();
+    }
+
+    async function readPdfFile(file) {
+      const buffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
+      let out = [];
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+        out.push(content.items.map(item => item.str).join(" "));
+      }
+      return out.join("\n").replace(/\s+/g, " ").trim();
+    }
+
+    function normalizeDifyCustomer(input) {
+      const c = input || {};
+      const industry = c.industry || c.行业 || "未分类";
+      const pains = toArray(c.pains || c.痛点 || c.problems || c.问题);
+      const opportunities = toArray(c.opportunities || c.需求 || c.needs || c.机会点 || c.goals);
+      return {
+        name: c.name || c.companyName || c.公司名称 || c.客户名称 || "Dify生成客户",
+        industry,
+        city: c.city || c.region || c.城市 || c.区域 || "未知",
+        stage: c.stage || c.阶段 || "线索",
+        size: c.size || c.scale || c.规模 || "未识别",
+        owner: c.owner || c.负责人 || "Dify导入未分配",
+        focus: c.focus || c.summary || c.公司介绍 || c.客户摘要 || "Dify 已生成客户模板，请补充公司介绍。",
+        pains,
+        opportunities,
+        recommendation: c.recommendation || c.solution || c.推荐方案 || c.建议 || buildImportedRecommendation(industry, pains, opportunities),
+        products: toArray(c.products || c.产品 || c.productIds),
+        cases: toArray(c.cases || c.案例),
+        similar: toArray(c.similar || c.相似客户),
+        score: Number(c.score || c.评分 || 78),
+        source: { type: "dify_agent", raw: c },
+        contacts: [],
+        followUps: []
+      };
+    }
+
+    function toArray(value) {
+      if (Array.isArray(value)) return value.filter(Boolean).map(String).slice(0, 6);
+      if (!value) return [];
+      return String(value).split(/[、,，；;\n]/).map(s => s.trim()).filter(Boolean).slice(0, 6);
+    }
+
+    async function videoToCustomerTemplate(file) {
+      const url = URL.createObjectURL(file);
+      try {
+        const video = document.createElement("video");
+        video.src = url;
+        video.muted = true;
+        video.playsInline = true;
+        await new Promise((resolve, reject) => {
+          video.onloadeddata = () => resolve();
+          video.onerror = () => reject(new Error("视频读取失败"));
+        });
+        const canvas = document.createElement("canvas");
+        canvas.width = video.videoWidth || 1280;
+        canvas.height = video.videoHeight || 720;
+        const ctx = canvas.getContext("2d");
+
+        const duration = Math.round(video.duration || 0);
+        const sampleTimes = buildVideoSampleTimes(duration);
+        const frameTexts = [];
+        try {
+          setImportProgress(0.45, "视频关键帧识别中");
+          const worker = await Tesseract.createWorker("eng");
+          for (let i = 0; i < sampleTimes.length; i++) {
+            video.currentTime = sampleTimes[i];
+            await new Promise((resolve) => video.onseeked = resolve);
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            const ret = await worker.recognize(canvas);
+            const text = (ret.data?.text || "").trim();
+            if (text) frameTexts.push(text);
+            setImportProgress(0.45 + (i + 1) / sampleTimes.length * 0.35, `识别关键帧 ${i + 1}/${sampleTimes.length}`);
+          }
+          await worker.terminate();
+        } catch {
+          frameTexts.length = 0;
+        }
+
+        const contentText = frameTexts.filter(Boolean).join("\n");
+        const localCustomer = buildCustomerFromCompanyIntro(contentText, {
+          fileName: file.name,
+          fileCompanyHint: cleanFileName(file.name),
+          duration,
+          resolution: `${canvas.width}x${canvas.height}`,
+          sampledFrames: sampleTimes.length,
+          hasFrameText: frameTexts.length > 0,
+          hasTranscript: false,
+          transcript: ""
+        });
+        return localCustomer;
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    function buildVideoSampleTimes(duration) {
+      if (!duration || duration <= 3) return [1];
+      const raw = [1, duration * 0.18, duration * 0.38, duration * 0.62, duration * 0.82, Math.max(1, duration - 1)];
+      return [...new Set(raw.map(t => Math.max(0.5, Math.min(duration - 0.5, Math.round(t)))))].slice(0, 6);
+    }
+
+    function cleanFileName(name) {
+      return name
+        .replace(/\.[^.]+$/, "")
+        .replace(/[_-]+/g, " ")
+        .replace(/(公司介绍|企业介绍|宣传片|简介|视频|final|new|v\d+)/ig, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function buildCustomerFromCompanyIntro(text, meta = {}) {
+      const usefulText = stripVideoMetaText(text);
+      const companyName = inferCompanyName(usefulText, meta.fileCompanyHint || meta.fileName);
+      const industry = inferIndustry(usefulText);
+      const city = inferCity(usefulText);
+      const size = inferSize(usefulText);
+      const capabilities = inferCapabilities(usefulText, industry);
+      const salesPains = inferCompanyPains(usefulText, industry);
+      const opportunities = inferCompanyOpportunities(usefulText, industry, capabilities);
+      const products = suggestProductsForCustomer(industry, salesPains, opportunities);
+
+      return {
+        name: companyName,
+        industry,
+        city,
+        stage: "线索",
+        size,
+        owner: "视频导入未分配",
+        focus: buildCompanyFocus(companyName, industry, capabilities, usefulText, meta),
+        pains: salesPains,
+        opportunities,
+        recommendation: buildCompanyRecommendation(industry, salesPains, opportunities, meta),
+        products,
+        cases: buildVideoCases(companyName, industry),
+        similar: suggestSimilarCustomers(industry),
+        score: meta.hasFrameText ? 76 : 64,
+        source: {
+          type: "company_intro_video",
+          fileName: meta.fileName,
+          duration: meta.duration,
+          resolution: meta.resolution,
+          note: meta.hasTranscript
+            ? "已基于 ASR 讲解转写和关键帧画面文字生成客户模板。"
+            : "ASR 转写未完成，当前仅根据关键帧画面文字和文件名公司线索生成客户模板。"
+        },
+        contacts: [],
+        followUps: []
+      };
+    }
+
+    function inferCompanyName(text, fileName = "") {
+      const merged = `${text}\n${cleanFileName(fileName)}`;
+      const patterns = [
+        /([\u4e00-\u9fa5A-Za-z0-9（）()·]{2,30}(?:股份有限公司|有限公司|集团|控股|科技|网络|信息|实业|制造|能源|医疗|零售))/,
+        /公司[:：]\s*([^\n。；;]{2,30})/,
+        /企业[:：]\s*([^\n。；;]{2,30})/,
+        /(?:我们是|这里是|本片介绍|欢迎了解|走进)([\u4e00-\u9fa5A-Za-z0-9（）()·]{2,24})/,
+        /([\u4e00-\u9fa5A-Za-z0-9（）()·]{2,24})(?:是一家|专注于|主要从事|致力于)/
+      ];
+      for (const p of patterns) {
+        const m = merged.match(p);
+        if (m?.[1]) return m[1].trim();
+      }
+      return cleanFileName(fileName) || "视频导入客户";
+    }
+
+    function stripVideoMetaText(text) {
+      return String(text || "")
+        .split(/\n+/)
+        .map(s => s.trim())
+        .filter(Boolean)
+        .filter(s => !/^视频时长\s*\d+\s*秒/.test(s))
+        .filter(s => !/^画面分辨率\s*\d+x\d+/.test(s))
+        .filter(s => !/^ASR转写未完成/.test(s))
+        .join("\n");
+    }
+
+    function inferCapabilities(text, industry) {
+      const library = {
+        "制造业": ["生产制造", "供应链协同", "质量管理", "渠道销售", "售后服务"],
+        "零售": ["门店经营", "会员运营", "渠道管理", "商品供应链", "客户增长"],
+        "医疗健康": ["院区服务", "患者服务", "医疗协同", "设备管理", "区域运营"],
+        "能源": ["集团管控", "项目管理", "安全生产", "供应商协同", "资产运营"],
+        "工程建筑": ["项目交付", "客户经营", "分包协同", "合同管理", "续费增购"],
+        "金融": ["客户分层", "风险管理", "渠道运营", "合规管理", "数据治理"],
+        "物流": ["运输调度", "客户服务", "网点协同", "履约监控", "成本优化"]
+      };
+      const defaults = ["数字化转型", "客户经营", "数据管理", "业务协同", "销售增长"];
+      const pool = library[industry] || defaults;
+      return pool.filter(x => text.includes(x) || pool.indexOf(x) < 3).slice(0, 4);
+    }
+
+    function inferCompanyPains(text, industry) {
+      const explicit = inferBullets(text, ["痛点", "问题", "挑战", "难点", "瓶颈"]);
+      if (explicit.length) return explicit.slice(0, 4);
+      const map = {
+        "制造业": ["多工厂和多事业部客户信息分散", "销售难以及时识别跨区域和跨产品机会", "售前案例和方案素材沉淀不足"],
+        "零售": ["门店、会员和渠道数据割裂", "客户画像不统一导致精细化运营困难", "总部与区域销售协同效率不足"],
+        "医疗健康": ["院区、科室和服务对象信息难统一", "项目响应需要更强案例背书", "跨院区服务需求识别不及时"],
+        "能源": ["集团级采购链路长且决策复杂", "下属单位诉求分散，方案难统一", "高层汇报需要更清晰的数据依据"],
+        "工程建筑": ["项目型客户信息沉淀不足", "老客户增购和续费理由不够清晰", "跨部门机会识别弱"],
+        "金融": ["客户分层和经营数据分散", "合规要求下的数据使用边界复杂", "渠道协同和客户触达效率不足"]
+      };
+      return (map[industry] || ["客户信息分散", "需求和痛点需要进一步结构化", "缺少可复用的行业案例"]).slice(0, 4);
+    }
+
+    function inferCompanyOpportunities(text, industry, capabilities) {
+      const explicit = inferBullets(text, ["需求", "目标", "希望", "规划", "建设", "升级", "转型"]);
+      if (explicit.length) return explicit.slice(0, 4);
+      const scenario = extractNeedScenario(text);
+      if (scenario) {
+        return [
+          `需求：${scenario}`,
+          `${industry === "未分类" ? "行业" : industry}客户画像统一`,
+          `${capabilities[0] || "核心业务"}场景数字化`,
+          "销售线索和案例推荐自动化"
+        ];
+      }
+      return [
+        `${industry === "未分类" ? "行业" : industry}客户画像统一`,
+        `${capabilities[0] || "核心业务"}场景数字化`,
+        "销售线索和案例推荐自动化",
+        "集团/区域客户经营分析"
+      ];
+    }
+
+    function extractNeedScenario(text) {
+      const sentences = String(text || "")
+        .split(/[。！？\n]/)
+        .map(s => s.trim())
+        .filter(s => s.length >= 8);
+      const hit = sentences.find(s => /需求|需要|希望|计划|目标|建设|升级|转型|数字化|管理|系统|平台/.test(s));
+      return hit ? hit.slice(0, 80) : "";
+    }
+
+    function suggestProductsForCustomer(industry, pains, opportunities) {
+      const text = `${industry} ${pains.join(" ")} ${opportunities.join(" ")}`;
+      const productIds = [];
+      if (/协同|办公|资产|支出|SaaS|工具|云社区/.test(text)) productIds.push("P1");
+      if (/组织|培训|管理师|流程|架构|数字化管理/.test(text)) productIds.push("P2");
+      if (/政务|公安|政府|基层|街道|治理|平安/.test(text)) productIds.push("P3");
+      if (/咨询|CIO|战略|培训|认证|教材|管理层/.test(text)) productIds.push("P4");
+      if (/城市|运营中心|区域|产业园|地方/.test(text)) productIds.push("P5");
+      return productIds.length ? [...new Set(productIds)] : ["P1", "P2", "P4"];
+    }
+
+    function suggestSimilarCustomers(industry) {
+      return state.customers
+        .filter(c => c.industry === industry)
+        .slice(0, 2)
+        .map(c => c.id);
+    }
+
+    function buildCompanyFocus(companyName, industry, capabilities, text, meta) {
+      const sourceNote = meta.hasTranscript
+        ? "已完成视频讲解语音转写"
+        : meta.hasFrameText
+          ? "已从视频关键帧识别到部分画面文字"
+          : "暂未识别到清晰画面文字";
+      const intro = extractCompanyIntro(text);
+      return `${companyName}属于${industry}客户，${intro}。${sourceNote}，销售应重点确认业务需求、当前数字化系统现状、决策链和预算节奏。`;
+    }
+
+    function extractCompanyIntro(text) {
+      const sentences = String(text || "")
+        .split(/[。！？\n]/)
+        .map(s => s.trim())
+        .filter(s => s.length >= 8)
+        .filter(s => !/^ASR转写未完成/.test(s));
+      const priority = sentences.find(s => /公司|企业|集团|专注|主营|致力|提供|服务|解决方案/.test(s));
+      return (priority || sentences[0] || "公司介绍信息仍需补充").slice(0, 120);
+    }
+
+    function buildCompanyRecommendation(industry, pains, opportunities, meta) {
+      return `先用公司介绍视频生成的客户模板完成初筛，再围绕“${opportunities[0]}”做一次需求确认；${meta.hasTranscript ? "本次已接入 ASR 转写，可直接把讲解内容带入销售访谈。" : "本次 ASR 未完成，建议补充语音转写后再完善方案。"}`;
+    }
+
+    function buildVideoCases(companyName, industry) {
+      return [
+        `${industry === "未分类" ? "同类企业" : industry}客户画像建设案例`,
+        `${companyName}视频介绍线索跟进记录`
+      ];
+    }
+
+    function normalizeToPayload(text, kind) {
+      const baseName = kind === "products" ? "新产品" : kind === "knowledge" ? "新案例" : "新客户";
+      const extracted = extractStructuredInfo(text);
+      const head = extracted.lines;
+      const joined = extracted.cleanText;
+      if (kind === "products") {
+        return [{
+          name: extracted.productName || head[0]?.slice(0, 24) || baseName,
+          category: extracted.category || inferProductCategory(joined),
+          value: extracted.summary || extractBestSentence(joined, ["产品", "平台", "系统", "能力", "提供", "解决"]) || "自动提取产品说明",
+          scenes: extracted.scenes.length ? extracted.scenes : inferProductScenes(joined)
+        }];
+      }
+      if (kind === "knowledge") {
+        return [{
+          name: extracted.caseName || head[0]?.slice(0, 28) || baseName,
+          category: "案例",
+          value: extracted.summary || extractBestSentence(joined, ["问题", "方案", "结果", "提升", "落地"]) || "自动提取案例摘要",
+          scenes: [...new Set([...extracted.pains, ...extracted.opportunities])].slice(0, 4)
+        }];
+      }
+      const companyName = extracted.companyName || inferCompanyName(joined);
+      const industry = extracted.industry || inferIndustry(joined);
+      const pains = extracted.pains.length ? extracted.pains : inferCompanyPains(joined, industry);
+      const opportunities = extracted.opportunities.length ? extracted.opportunities : inferCompanyOpportunities(joined, industry, inferCapabilities(joined, industry));
+      return [{
+        name: companyName || baseName,
+        industry,
+        city: extracted.city || inferCity(joined),
+        stage: "线索",
+        size: extracted.size || inferSize(joined),
+        owner: "导入未分配",
+        focus: buildImportedCustomerFocus(companyName || baseName, industry, joined, extracted),
+        pains,
+        opportunities,
+        recommendation: buildImportedRecommendation(industry, pains, opportunities),
+        products: suggestProductsForCustomer(industry, pains, opportunities),
+        cases: extracted.cases,
+        similar: suggestSimilarCustomers(industry),
+        score: extracted.summary ? 76 : 68,
+        contacts: [],
+        followUps: []
+      }];
+    }
+
+    function extractStructuredInfo(text) {
+      const cleanText = stripBoilerplate(String(text || ""));
+      const lines = cleanText.split(/\n+/).map(s => s.trim()).filter(Boolean);
+      return {
+        cleanText,
+        lines,
+        companyName: extractField(cleanText, ["公司名称", "客户名称", "企业名称", "客户"]) || inferCompanyName(cleanText),
+        productName: extractField(cleanText, ["产品名称", "产品", "平台", "系统"]),
+        caseName: extractField(cleanText, ["案例名称", "项目名称", "案例", "项目"]),
+        category: extractField(cleanText, ["分类", "类型", "品类"]),
+        industry: extractField(cleanText, ["行业", "所属行业"]) || inferIndustry(cleanText),
+        city: extractField(cleanText, ["城市", "地区", "所在地"]) || inferCity(cleanText),
+        size: extractField(cleanText, ["规模", "人数", "员工数"]) || inferSize(cleanText),
+        summary: extractBestSentence(cleanText, ["公司", "企业", "主营", "专注", "提供", "致力", "客户", "方案"]),
+        pains: extractKeyItems(cleanText, ["痛点", "问题", "挑战", "难点", "瓶颈"]),
+        opportunities: extractKeyItems(cleanText, ["需求", "目标", "希望", "规划", "机会", "建设", "升级", "转型"]),
+        scenes: extractKeyItems(cleanText, ["场景", "适用场景", "应用", "用途"]),
+        cases: extractKeyItems(cleanText, ["案例", "标杆", "客户案例", "成功案例"])
+      };
+    }
+
+    function stripBoilerplate(text) {
+      return text
+        .replace(/\r/g, "\n")
+        .replace(/[ \t]+/g, " ")
+        .split(/\n+/)
+        .map(s => s.trim())
+        .filter(Boolean)
+        .filter(s => !/^第\s*\d+\s*页/.test(s))
+        .filter(s => !/^page\s*\d+/i.test(s))
+        .filter(s => !/^目录$|^谢谢$|^Thank you$/i.test(s))
+        .join("\n");
+    }
+
+    function extractField(text, labels) {
+      for (const label of labels) {
+        const m = text.match(new RegExp(`${label}\\s*[:：]\\s*([^\\n。；;]{2,60})`, "i"));
+        if (m?.[1]) return trimInfo(m[1]);
+      }
+      return "";
+    }
+
+    function extractKeyItems(text, labels) {
+      const items = [];
+      for (const label of labels) {
+        const direct = text.match(new RegExp(`${label}\\s*[:：]\\s*([^\\n]{3,180})`, "i"));
+        if (direct?.[1]) items.push(...splitInfoItems(direct[1]));
+      }
+      const sentences = text.split(/[。！？\n]/).map(s => s.trim()).filter(Boolean);
+      for (const label of labels) {
+        const hit = sentences.filter(s => s.includes(label)).slice(0, 3);
+        items.push(...hit);
+      }
+      return [...new Set(items.map(trimInfo).filter(Boolean))].slice(0, 4);
+    }
+
+    function splitInfoItems(text) {
+      return String(text || "")
+        .split(/[、,，；;|]/)
+        .map(trimInfo)
+        .filter(s => s.length >= 2);
+    }
+
+    function trimInfo(text) {
+      return String(text || "")
+        .replace(/^[\s：:，,、；;\-—]+/, "")
+        .replace(/[\s，,、；;。]+$/, "")
+        .slice(0, 100);
+    }
+
+    function extractBestSentence(text, keywords) {
+      const sentences = String(text || "")
+        .split(/[。！？\n]/)
+        .map(s => s.trim())
+        .filter(s => s.length >= 6 && s.length <= 180);
+      return sentences.find(s => keywords.some(k => s.includes(k))) || sentences[0] || "";
+    }
+
+    function buildImportedCustomerFocus(companyName, industry, text, extracted) {
+      const intro = extracted.summary || extractBestSentence(text, ["公司", "企业", "主营", "专注", "提供", "致力"]) || "客户介绍信息仍需补充";
+      const need = extracted.opportunities[0] || extractNeedScenario(text);
+      return need
+        ? `${companyName}属于${industry}客户。${intro}。当前可关注需求：${need}。`
+        : `${companyName}属于${industry}客户。${intro}。建议补充业务需求、系统现状和采购计划。`;
+    }
+
+    function buildImportedRecommendation(industry, pains, opportunities) {
+      const firstNeed = opportunities[0] || "客户画像与需求确认";
+      const firstPain = pains[0] || "信息分散和需求不清晰";
+      return `先围绕“${firstNeed}”做需求确认，再针对“${firstPain}”匹配产品能力和相似案例。`;
+    }
+
+    function inferProductCategory(text) {
+      if (/协同|办公|资产|支出|SaaS|工具|云社区/.test(text)) return "SaaS应用";
+      if (/组织|流程|架构|管理师|培训/.test(text)) return "组织升级";
+      if (/政务|公安|政府|基层|治理|城市/.test(text)) return "政务数字化";
+      if (/咨询|CIO|战略|认证/.test(text)) return "咨询服务";
+      return "导入生成";
+    }
+
+    function inferProductScenes(text) {
+      const scenes = extractKeyItems(text, ["场景", "适用场景", "应用", "用途"]);
+      if (scenes.length) return scenes;
+      if (/续费|增购/.test(text)) return ["续费分析", "增购识别"];
+      if (/客户|画像/.test(text)) return ["客户画像", "销售跟进"];
+      return ["待补充"];
+    }
+
+    function inferIndustry(text) {
+      const map = ["航空运输", "政务", "汽车制造", "金融", "家居制造", "港口物流", "城市交通", "制造业", "零售", "医疗健康", "能源", "工程建筑", "教育", "物流", "互联网"];
+      return map.find(x => text.includes(x)) || "未分类";
+    }
+
+    function inferCity(text) {
+      const cities = ["北京", "上海", "深圳", "广州", "杭州", "成都", "重庆", "天津", "苏州", "武汉", "南京"];
+      return cities.find(x => text.includes(x)) || "未知";
+    }
+
+    function inferSize(text) {
+      if (/10000\+|万人|大型|集团/.test(text)) return "10000+人";
+      if (/5000\+|5000/.test(text)) return "5000+人";
+      if (/3000\+|3000/.test(text)) return "3000+人";
+      return "未识别";
+    }
+
+    function inferBullets(text, keys) {
+      const hits = [];
+      for (const key of keys) {
+        const m = text.match(new RegExp(`${key}[:：\\- ]([^\\n。；;]{4,80})`, "i"));
+        if (m?.[1]) hits.push(`${key}：${m[1].trim()}`);
+      }
+      if (!hits.length) {
+        const sentences = text.split(/[。！？\n]/).map(s => s.trim()).filter(Boolean);
+        hits.push(...sentences.filter(s => keys.some(k => s.includes(k))).slice(0, 3));
+      }
+      return hits.slice(0, 4);
+    }
+
+    async function parseAndApply(text, kind) {
+      if (kind === "video" && typeof text === "object" && text) {
+        state.customers.unshift({ id: `VC${Date.now()}`, ...text });
+        activeId = state.customers[0].id;
+        return;
+      }
+      const payload = normalizeToPayload(text, kind);
+      if (kind === "products") {
+        payload.forEach((item, idx) => {
+          state.products.unshift({ id: `NP${Date.now()}${idx}`, ...item });
+        });
+      } else if (kind === "knowledge") {
+        const customer = getCustomer(activeId);
+        if (customer) {
+          customer.cases = [...new Set([...(customer.cases || []), ...payload.map(x => x.name)])];
+        }
+      } else {
+        payload.forEach((item, idx) => {
+          state.customers.unshift({ id: `NC${Date.now()}${idx}`, ...item });
+        });
+        activeId = state.customers[0].id;
+      }
+    }
+
+    function getCustomer(id) {
+      return state.customers.find(c => c.id === id);
+    }
+
+    function getProducts(ids = []) {
+      return ids.map(id => state.products.find(p => p.id === id)).filter(Boolean);
+    }
+
+    function getCases(customer) {
+      return customer.cases || [];
+    }
+
+    function matches(customer, q, industry, stage) {
+      const hay = [
+        customer.name, customer.industry, customer.city, customer.stage,
+        customer.owner, customer.focus, customer.recommendation,
+        ...(customer.pains || []), ...(customer.opportunities || []),
+        ...(customer.cases || []), ...(customer.products || []).join(" ")
+      ].join(" ").toLowerCase();
+      const okQ = !q || hay.includes(q.toLowerCase());
+      const okIndustry = !industry || customer.industry === industry;
+      const okStage = !stage || customer.stage === stage;
+      return okQ && okIndustry && okStage;
+    }
+
+    /* ========== DASHBOARD ========== */
+    function renderDashboard() {
+      var today = new Date().toISOString().slice(0,10);
+      var allFU = state.customers.flatMap(function(c) { return (c.followUps||[]).map(function(f) { return Object.assign({}, f, {customerName: c.name, customerId: c.id, score: c.score}); }); });
+      var pending = allFU.filter(function(f) { return !f.done; });
+      var overdueHV = pending.filter(function(f) { return f.deadline && f.deadline < today && f.score >= 80; }).sort(function(a,b) { return a.deadline.localeCompare(b.deadline); });
+      var stuck = state.customers.filter(function(c) { var d = getStageStuckDays(c); return d > 0 || (!(c.followUps||[]).some(function(f) { return f.date >= new Date(Date.now()-14*864e5).toISOString().slice(0,10); }) && c.stage !== '续费' && (c.followUps||[]).length > 0); }).map(function(c) { return Object.assign({}, c, {stuckDays: getStageStuckDays(c) || 14}); }).sort(function(a,b) { return b.stuckDays - a.stuckDays; }).slice(0,4);
+      var upcoming = pending.filter(function(f) { return f.deadline && f.deadline >= today && f.deadline <= new Date(Date.now()+3*864e5).toISOString().slice(0,10); }).sort(function(a,b) { return a.deadline.localeCompare(b.deadline); });
+      var todaySet = new Set(upcoming.map(function(f) { return f.customerId; }));
+      var suggestions = state.customers.filter(function(c) { return c.score >= 75 && !todaySet.has(c.id) && (c.followUps||[]).some(function(f) { return !f.done; }); }).sort(function(a,b) { return (b.score||0) - (a.score||0); }).slice(0,4);
+
+      var cards = "";
+      cards += '<div class="az-card"><div class="az-card-head red">🔴 逾期高价值 ' + overdueHV.length + ' 个</div>';
+      if (overdueHV.length > 0) {
+        overdueHV.forEach(function(f) {
+          cards += '<div class="az-item" data-open-customer="' + f.customerId + '" data-open-tab="followUps"><div class="azi-main"><div class="azi-name">' + escapeHtml(f.customerName) + ' <span class="azi-badge overdue">逾期 ' + Math.floor((Date.now()-new Date(f.deadline).getTime())/864e5) + ' 天</span></div><div class="azi-act">' + escapeHtml(f.nextStep || f.summary.slice(0,40)) + '</div></div><div style="font-size:11px;color:var(--muted);white-space:nowrap">📅 ' + f.deadline + '</div><button class="azi-btn">立即跟进</button></div>';
+        });
+      } else { cards += '<div class="az-item"><div class="muted">🎉 没有逾期的高价值客户</div></div>'; }
+      cards += '</div>';
+
+      cards += '<div class="az-card"><div class="az-card-head yellow">🟡 卡住太久 ' + stuck.length + ' 个</div>';
+      if (stuck.length > 0) {
+        stuck.forEach(function(c) {
+          cards += '<div class="az-item" data-open-customer="' + c.id + '"><div class="azi-main"><div class="azi-name">' + escapeHtml(c.name) + ' <span class="azi-badge stuck">' + c.stage + ' ' + c.stuckDays + ' 天</span></div><div class="azi-act">建议：' + escapeHtml((c.recommendation||'确认需求后推进').slice(0,60)) + '</div></div><span class="tag">' + c.score + ' 分</span></div>';
+        });
+      } else { cards += '<div class="az-item"><div class="muted">🎉 所有客户都在正常推进</div></div>'; }
+      cards += '</div>';
+
+      cards += '<div class="az-card"><div class="az-card-head green">🟢 今日待办 ' + upcoming.length + ' 个</div>';
+      if (upcoming.length > 0) {
+        upcoming.slice(0,6).forEach(function(f) {
+          cards += '<div class="az-item" data-open-customer="' + f.customerId + '" data-open-tab="followUps"><div class="azi-main"><div class="azi-name">' + escapeHtml(f.customerName) + '</div><div class="azi-act">' + escapeHtml(f.nextStep || f.summary.slice(0,50)) + '</div></div><div style="font-size:11px;color:var(--muted);white-space:nowrap">📅 ' + f.deadline + '</div></div>';
+        });
+      } else { cards += '<div class="az-item"><div class="muted">今天没有截止的待办</div></div>'; }
+      cards += '</div>';
+
+      cards += '<div class="az-card"><div class="az-card-head blue">🔵 本周推荐行动 ' + suggestions.length + ' 个</div>';
+      if (suggestions.length > 0) {
+        suggestions.forEach(function(c) {
+          cards += '<div class="az-item" data-open-customer="' + c.id + '"><div class="azi-main"><div class="azi-name">' + escapeHtml(c.name) + ' · ' + c.score + ' 分</div><div style="font-size:11px;color:var(--muted)">' + escapeHtml(c.industry) + ' · ' + escapeHtml(c.stage) + ' · ' + ((c.followUps||[]).filter(function(f){return !f.done;}).length) + ' 待办</div></div><button class="azi-btn">查看</button></div>';
+        });
+      } else { cards += '<div class="az-item"><div class="muted">暂无推荐</div></div>'; }
+      cards += '</div>';
+
+      var stats = '';
+      ['线索','商机','方案','招标','续费'].forEach(function(s) {
+        var cnt = state.customers.filter(function(c) { return c.stage === s; }).length;
+        stats += '<div class="dash-stat"><div class="num">' + cnt + '</div><div class="lbl">' + s + '</div></div>';
+      });
+
+      els.dashboardView.innerHTML = '<div class="azone">' + cards + '</div><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:12px">' + stats + '</div>';
+
+      els.dashboardView.querySelectorAll('[data-open-customer]').forEach(function(el) {
+        el.addEventListener('click', function() {
+          activeId = el.dataset.openCustomer;
+          viewMode = 'workspace';
+          detailTab = el.dataset.openTab || 'overview';
+          document.querySelectorAll('.view-toggle-btn').forEach(function(b) { b.classList.toggle('active', b.dataset.view === 'workspace'); });
+          render();
+        });
+      });
+    }
+    /* ========== UTILITY: Score Breakdown ========== */
+    function computeScoreBreakdown(customer) {
+      const match = computeMatchScore(customer);
+      const maturity = computeMaturityScore(customer);
+      const contacts = computeContactsScore(customer);
+      const activity = computeActivityScore(customer);
+      return { match, maturity, contacts, activity };
+    }
+    function computeMatchScore(c) {
+      let s = 50;
+      if (c.industry && c.industry !== "未分类") s += 15;
+      if ((c.pains||[]).length >= 3) s += 10;
+      if ((c.opportunities||[]).length >= 2) s += 10;
+      if ((c.products||[]).length >= 2) s += 10;
+      if (c.focus && c.focus.length > 40) s += 5;
+      return Math.min(100, s);
+    }
+    function computeMaturityScore(c) {
+      const stageMap = { "线索": 30, "商机": 55, "方案": 75, "招标": 90, "续费": 85 };
+      let s = stageMap[c.stage] || 40;
+      if ((c.opportunities||[]).some(o => /预算|时间|计划|立项/.test(o))) s += 10;
+      if (c.score >= 85) s += 5;
+      return Math.min(100, s);
+    }
+    function computeContactsScore(c) {
+      const contacts = c.contacts || [];
+      if (!contacts.length) return 15;
+      let s = 30;
+      const roles = contacts.map(ct => ct.influence||"");
+      if (roles.some(r => r.includes("决策"))) s += 25;
+      if (roles.some(r => r.includes("评估"))) s += 15;
+      if (roles.some(r => r.includes("使用"))) s += 10;
+      if (roles.some(r => r.includes("推荐"))) s += 10;
+      if (contacts.some(ct => ct.phone || ct.email)) s += 10;
+      return Math.min(100, s);
+    }
+    function computeActivityScore(c) {
+      const fus = c.followUps || [];
+      if (!fus.length) return 20;
+      let s = 30;
+      const recent = fus.some(f => f.date >= new Date(Date.now()-7*864e5).toISOString().slice(0,10));
+      if (recent) s += 25;
+      const hasNext = fus.some(f => !f.done && f.nextStep);
+      if (hasNext) s += 20;
+      const noOverdue = !fus.some(f => !f.done && f.deadline && f.deadline < new Date().toISOString().slice(0,10));
+      if (noOverdue) s += 15;
+      if (fus.some(f => f.done)) s += 10;
+      return Math.min(100, s);
+    }
+    function getStageStuckDays(customer) {
+      const stageLimits = { "线索": 14, "商机": 30, "方案": 45, "招标": 30, "续费": 60 };
+      const limit = stageLimits[customer.stage] || 30;
+      const history = customer.stageHistory || [];
+      if (!history.length) return 0;
+      const since = history[history.length - 1].date;
+      const days = Math.floor((Date.now() - new Date(since).getTime()) / 864e5);
+      return days > limit ? days : 0;
+    }
+    function computeSignalLight(customer) {
+      const days = getStageStuckDays(customer);
+      const hasOverdue = (customer.followUps||[]).some(f => !f.done && f.deadline && f.deadline < new Date().toISOString().slice(0,10));
+      const contacts = customer.contacts || [];
+      const hasOpponent = contacts.some(ct => ct.opinion && /反对|不认可|拒绝/.test(ct.opinion));
+      if (hasOverdue || days > 0 || hasOpponent) return "red";
+      const hasWatcher = contacts.some(ct => ct.opinion && /顾虑|担心|观望|中立/.test(ct.opinion));
+      const hasPending = (customer.followUps||[]).some(f => !f.done && f.deadline);
+      if (hasPending || hasWatcher) return "yellow";
+      return "green";
+    }
+    function computeSimilarReason(c1, c2) {
+      const reasons = [];
+      if (c1.industry === c2.industry) reasons.push("行业相同");
+      const sharedPains = (c1.pains||[]).filter(p => (c2.pains||[]).some(p2 => p2.includes(p.slice(0,3)) || p.includes(p2.slice(0,3))));
+      if (sharedPains.length) reasons.push("痛点相似(" + sharedPains.length + ")");
+      const sharedProds = (c1.products||[]).filter(p => (c2.products||[]).includes(p));
+      if (sharedProds.length) reasons.push("产品重叠(" + sharedProds.length + ")");
+      if (c1.stage === c2.stage) reasons.push("阶段相同");
+      return reasons.length ? reasons.join(" / ") : "综合相似";
+    }
+
+    function renderStats() {
+      els.statCustomers.textContent = state.customers.length;
+      els.statProducts.textContent = state.products.length;
+      els.statCases.textContent = state.customers.reduce((sum, c) => sum + (c.cases?.length || 0), 0);
+      const active = getCustomer(activeId);
+      els.statFocus.textContent = active ? active.industry : "-";
+    }
+
+    function renderFilters() {
+      const industries = [...new Set(state.customers.map(c => c.industry))];
+      els.industryFilter.innerHTML = `<option value="">全部行业</option>` + industries.map(i => `<option value="${escapeHtml(i)}">${escapeHtml(i)}</option>`).join("");
+    }
+
+    function renderCustomerList() {
+      const q = els.search.value.trim();
+      const industry = els.industryFilter.value;
+      const stage = els.stageFilter.value;
+      const filtered = state.customers.filter(c => matches(c, q, industry, stage));
+
+      if (!filtered.length) {
+        els.customerList.innerHTML = `<div class="empty">没有找到匹配客户。试试换个关键词。</div>`;
+        return;
+      }
+
+      els.customerList.innerHTML = filtered.map(c => `
+        <div class="customer-card ${c.id === activeId ? "active" : ""}" data-id="${c.id}">
+          <div class="row">
+            <div>
+              <div class="name">${escapeHtml(c.name)}</div>
+              <div class="meta">${escapeHtml(c.industry)} · ${escapeHtml(c.city)} · ${escapeHtml(c.stage)}</div>
+            </div>
+            <div class="tag brand">${c.score}</div>
+          </div>
+          <div class="tag-row">
+            <span class="tag">${escapeHtml(c.size)}</span>
+            <span class="tag">${escapeHtml(c.owner)}</span>
+          </div>
+        </div>
+      `).join("");
+
+      els.customerList.querySelectorAll(".customer-card").forEach(card => {
+        card.addEventListener("click", () => {
+          activeId = card.dataset.id;
+          render();
+        });
+      });
+    }
+
+    function renderDetail() {
+      if (editingId && editingId !== activeId) {
+        editingId = null;
+        editSnapshot = null;
+      }
+      const customer = getCustomer(activeId);
+      if (!customer) {
+        els.detailView.innerHTML = `<div class="empty">请选择一个客户查看详情。</div>`;
+        els.lastUpdate.textContent = "";
+        document.getElementById("editCustomerBtn").style.display = "none";
+        return;
+      }
+      const isEditing = editingId === customer.id;
+      document.getElementById("editCustomerBtn").style.display = isEditing ? "none" : "";
+      els.lastUpdate.textContent = `最后更新 ${nowStamp()}`;
+      els.detailView.innerHTML = isEditing ? renderEditForm(customer) : renderDetailView(customer);
+      bindDetailEvents(customer);
+    }
+
+    function renderDetailView(customer) {
+      const products = getProducts(customer.products);
+      const cases = getCases(customer);
+      const focusLong = (customer.focus || "").length > 100;
+      const focusShort = focusLong ? escapeHtml(customer.focus).slice(0, 100) + "…" : escapeHtml(customer.focus);
+
+      const overviewHTML = `
+        <div class="hero-top">
+          <div class="hero-main">
+            <div class="company">
+              <div>
+                <div class="tag-row" style="margin-top:0">
+                  <span class="tag brand">${escapeHtml(customer.industry)}</span>
+                  <span class="tag">${escapeHtml(customer.city)}</span>
+                  <span class="tag">${escapeHtml(customer.stage)}</span>
+                  <span class="tag good">${escapeHtml(customer.size)}</span>
+                </div>
+                <h2 style="margin-top:12px">${escapeHtml(customer.name)}</h2>
+                <div class="focus-text" data-focus-short="${escapeHtml(customer.focus).slice(0, 100)}…">${focusShort}</div>
+                ${focusLong ? `<button class="focus-toggle" data-action="expandFocus">展开全部 ↓</button>` : ""}
+                <div class="focus-full" style="display:none">${escapeHtml(customer.focus)}</div>
+              </div>
+              <div class="score">
+                <div class="value">${customer.score}<span class="signal"><span class="signal-light ${computeSignalLight(customer)}" title="信号灯：红=需关注/黄=有风险/绿=正常"></span></span></div>
+                <div class="label">销售关注度</div>
+                <div class="score-bars">
+                  ${(()=>{const sb=computeScoreBreakdown(customer);return [
+                    ["匹配度",sb.match,"sb-match",sb.match>=60?"行业与产品匹配良好":"行业或需求不明确，建议补充信息"],
+                    ["成熟度",sb.maturity,"sb-maturity",sb.maturity>=70?"商机推进顺利":"线索阶段，需加快确认需求"],
+                    ["联系人",sb.contacts,"sb-contacts",sb.contacts>=60?"决策链覆盖充分":"缺少关键联系人角色"],
+                    ["活跃度",sb.activity,"sb-activity",sb.activity>=60?"近期跟进及时":"建议增加跟进频率"]
+                  ].map(([l,v,c,t])=>`<div class="sb-row"><div class="sb-label">${l}</div><div class="sb-bar"><div class="${c}" style="width:${v}%"></div></div><div class="sb-val">${v}</div></div><div class="sb-tip">${v>=60?"✅ "+t:"⚠️ "+t}</div>`).join("");})()}
+</div>
+              </div>
+            </div>
+          </div>
+          <div class="mini">
+            <h3>🔑 重点标签</h3>
+            <div class="chips">
+              ${customer.opportunities.length ? customer.opportunities.map(x => `<span class="chip">${escapeHtml(x)}</span>`).join("") : `<span class="muted">暂无</span>`}
+            </div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="mini">
+            <h3>🔴 需求痛点</h3>
+            <ul>${customer.pains.length ? customer.pains.map(x => `<li>${escapeHtml(x)}</li>`).join("") : `<li class="muted">暂无</li>`}</ul>
+          </div>
+          <div class="mini">
+            <h3>💡 建议打法</h3>
+            <ul>
+              <li>${escapeHtml(customer.recommendation || "待补充")}</li>
+              <li>先确认组织、决策链和项目范围，再推进方案。</li>
+              <li>优先使用已有案例证明价值，而不是先讲功能。</li>
+            </ul>
+          </div>
+        </div>
+        ${customer.playbook ? `
+        <div class="section">
+          <h3>🎯 可执行打法</h3>
+          <div class="pb-card"><div class="pb-label">首次开场话术</div><div class="pb-text">${escapeHtml(customer.playbook.opener||"")}</div><button class="pb-copy" data-copy="opener">📋 复制</button></div>
+          <div class="pb-card"><div class="pb-label">建议提问</div><div class="pb-text"><ol style="margin:0;padding-left:18px">${(customer.playbook.questions||[]).map(q => "<li>"+escapeHtml(q)+"</li>").join("")}</ol></div><button class="pb-copy" data-copy="questions">📋 复制</button></div>
+          <div class="pb-card"><div class="pb-label">跟进消息模板</div><div class="pb-text">${escapeHtml(customer.playbook.followupMsg||"")}</div><button class="pb-copy" data-copy="followupMsg">📋 复制</button></div>
+          <div class="pb-card"><div class="pb-label">推荐产品策略</div><div class="pb-text">✅ ${escapeHtml(customer.playbook.recommendedProduct||"")}</div><div class="pb-text" style="color:var(--warn);margin-top:4px">❌ ${escapeHtml(customer.playbook.avoidProduct||"")}</div><button class="pb-copy" data-copy="recommendedProduct">📋 复制</button></div>
+          <div class="pb-card"><div class="pb-label">可引用案例</div><div class="pb-text">${escapeHtml(customer.playbook.referenceCase||"")}</div><button class="pb-copy" data-copy="referenceCase">📋 复制</button></div>
+        </div>` : ""}
+      `;
+
+      const productsHTML = `
+        <div class="section">
+          <h3>📦 关联产品</h3>
+          ${products.length ? `
+            <div class="matrix">
+              ${products.map(p => `
+                <div class="matrix-item">
+                  <div class="title">
+                    <span>${escapeHtml(p.name)}</span>
+                    <span class="tag brand">${escapeHtml(p.category)}</span>
+                  </div>
+                  <div class="desc">${escapeHtml(p.value)}</div>
+                  <div class="tag-row">
+                    ${(p.scenes||[]).map(s => `<span class="tag">${escapeHtml(s)}</span>`).join("")}
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          ` : `<div class="empty" style="margin-top:8px">暂未关联产品</div>`}
+        </div>
+        <div class="section">
+          <h3>✅ 已解决案例</h3>
+          ${cases.length ? `
+            <div class="list">
+              ${cases.map(item => `
+                <div class="link-row">
+                  <div>
+                    <strong>${escapeHtml(item)}</strong>
+                    <small>可在提案、拜访和投标中复用</small>
+                  </div>
+                  <span class="tag good">可引用</span>
+                </div>
+              `).join("")}
+            </div>
+          ` : `<div class="empty" style="margin-top:8px">暂未关联案例</div>`}
+        </div>
+      `;
+
+      const similarHTML = `
+        <div class="section">
+          <h3>🔗 可链接客户</h3>
+          <div class="list">
+            ${customer.similar.map(id => {
+              const c = getCustomer(id);
+              return c ? `
+                <div class="link-row">
+                  <div>
+                    <strong>${escapeHtml(c.name)}</strong>
+                    <small>${escapeHtml(c.industry)} · ${escapeHtml(c.focus.slice(0, 36))}...</small>
+                  </div>
+                  <button class="btn secondary" data-open="${c.id}" style="padding:8px 10px">${icon.link}查看</button>
+                </div>
+              ` : "";
+            }).join("") || `<div class="empty">暂无相似客户链接</div>`}
+          </div>
+        </div>
+        <div class="section">
+          <h3>📋 客户信息</h3>
+          <div class="muted" style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+            <div>👤 负责人：${escapeHtml(customer.owner)}</div>
+            <div>🏢 行业：${escapeHtml(customer.industry)}</div>
+            <div>📍 城市：${escapeHtml(customer.city)}</div>
+            <div>📌 阶段：${escapeHtml(customer.stage)}</div>
+            <div>👥 规模：${escapeHtml(customer.size)}</div>
+            <div>🆔 ID：${escapeHtml(customer.id)}</div>
+          </div>
+        </div>
+      `;
+
+      const contactsHTML = `
+        <div class="section">
+          <div class="decision-summary"><div style="font-size:13px;font-weight:700;margin-bottom:4px">🔍 决策关系概览</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">${(()=>{const cts=customer.contacts||[];const allRoles=["决策者","评估者","使用者","推荐者"];const present=cts.map(c=>c.influence||"");return allRoles.map(r=>present.some(p=>p.includes(r))?"<span class=\"ds-role ok\">✅ 已触达"+r+"</span>":"<span class=\"ds-role miss\">⚠️ 缺少"+r+"</span>").join("");})()}</div><div class="ds-grid"><div class="ds-stat"><div class="ds-num green">${(customer.contacts||[]).filter(c=>c.opinion&&/支持|认可|推动|强烈/.test(c.opinion)).length}</div><div class="ds-lbl">支持者</div></div><div class="ds-stat"><div class="ds-num yellow">${(customer.contacts||[]).filter(c=>c.opinion&&/顾虑|担心|观望|中立/.test(c.opinion)).length}</div><div class="ds-lbl">观望</div></div><div class="ds-stat"><div class="ds-num red">${(customer.contacts||[]).filter(c=>c.opinion&&/反对|不认可/.test(c.opinion)).length}</div><div class="ds-lbl">反对者</div></div><div class="ds-stat"><div class="ds-num">${(()=>{const allRoles=["决策者","评估者","使用者","推荐者"];const present=(customer.contacts||[]).map(c=>c.influence||"");return allRoles.filter(r=>!present.some(p=>p.includes(r))).length;})()}</div><div class="ds-lbl">角色缺失</div></div></div><div style="margin-top:8px;font-size:11px;color:var(--warn)">${(()=>{const allRoles=["决策者","评估者","使用者","推荐者"];const present=(customer.contacts||[]).map(c=>c.influence||"");const missing=allRoles.filter(r=>!present.some(p=>p.includes(r)));return missing.length?"⚠️ 建议尽快触达："+missing.join("、 "):"✅ 决策链角色覆盖完整";})()}</div></div>
+<h3>👤 关键联系人 (${(customer.contacts||[]).length})</h3>
+          ${(customer.contacts||[]).length ? (customer.contacts||[]).map(ct => {
+            const infClass = ct.influence.includes("决策") ? "decision" : ct.influence.includes("评估") ? "evaluator" : ct.influence.includes("使用") ? "user" : ct.influence.includes("推荐") ? "recommend" : "";
+            return `
+              <div class="contact-card">
+                <div>
+                  <div class="cc-name">${escapeHtml(ct.name)}</div>
+                  <div class="cc-role">${escapeHtml(ct.role)}</div>
+                  <div class="cc-info">
+                    ${ct.phone ? `<span>📱 ${escapeHtml(ct.phone)}</span>` : ""}
+                    ${ct.email ? `<span>✉️ ${escapeHtml(ct.email)}</span>` : ""}
+                  </div>
+                  <div class="cc-tags">
+                    ${ct.style ? `<span class="tag">风格: ${escapeHtml(ct.style)}</span>` : ""}
+                    ${ct.opinion ? `<span class="tag">态度: ${escapeHtml(ct.opinion)}</span>` : ""}
+                    ${ct.influence ? `<span class="influence-tag ${infClass}">${escapeHtml(ct.influence)}</span>` : ""}
+                  </div>
+                </div>
+              </div>`;
+          }).join("") : `<div class="empty" style="margin-top:8px">暂未添加关键联系人，点击右上角「编辑」添加</div>`}
+        </div>
+      `;
+
+      const followUpsHTML = `
+        <div class="section">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <h3 style="margin:0">📝 跟进记录 (${(customer.followUps||[]).length})</h3>
+            <button class="btn-sm" id="addFollowUpBtn" style="color:var(--brand);border-color:var(--brand)">+ 新增跟进</button>
+          </div>
+          <div id="followUpFormContainer"></div>
+          <div class="timeline">
+            ${(customer.followUps||[]).length ? [...(customer.followUps||[])].sort((a,b)=>b.date.localeCompare(a.date)).map(f => {
+              const methodIcons = { "拜访":"🏢", "电话":"📞", "微信":"💬", "邮件":"📧", "会议":"👥" };
+              return `
+                <div class="tl-item ${f.done ? "done" : ""}" id="fu-row-${f.id}">
+                  <div class="tl-head">
+                    <span class="tl-date">${f.date}</span>
+                    <span class="tl-method">${methodIcons[f.method]||""} ${escapeHtml(f.method)}</span>
+                    <span class="tl-contact">${escapeHtml(f.contact)}</span>
+                    <div style="margin-left:auto;display:flex;gap:4px">
+                      ${f.done ? `<span class="tl-done-tag">✅ 已完成</span>` : `
+                        <button class="btn-sm tl-done-btn" data-fu-id="${f.id}" style="font-size:10px">✅ 完成</button>
+                        <button class="btn-sm tl-edit-btn" data-fu-edit="${f.id}" style="font-size:10px">✏️ 编辑</button>
+                      `}
+                      <button class="btn-sm danger tl-del-btn" data-fu-del="${f.id}" style="font-size:10px">🗑️</button>
+                    </div>
+                  </div>
+                  <div class="tl-summary">${escapeHtml(f.summary)}</div>
+                  ${f.nextStep ? `<div class="tl-next">👉 ${escapeHtml(f.nextStep)}${f.deadline ? `<span class="deadline">📅 ${f.deadline}</span>` : ""}</div>` : ""}
+                </div>`;
+            }).join("") : `<div class="empty">暂无跟进记录，点击上方按钮新增</div>`}
+          </div>
+        </div>
+      `;
+
+      const preBriefHTML = (()=>{
+        const c=customer;const sb=computeScoreBreakdown(c);const fus=(c.followUps||[]).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,3);
+        const contacts=c.contacts||[];const pl=c.playbook||{};
+        const risks=[];if(getStageStuckDays(c)>0) risks.push("阶段停留超时("+getStageStuckDays(c)+"天)");if(fus.some(f=>!f.done&&f.deadline&&f.deadline<new Date().toISOString().slice(0,10))) risks.push("有逾期待办");if(contacts.some(ct=>ct.opinion&&/反对|不认可/.test(ct.opinion))) risks.push("有反对者");if(contacts.length===0) risks.push("未建立联系人");
+        return [
+          '<div class="prebrief">',
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><h3 style="margin:0">🎯 会前准备包</h3><div style="display:flex;gap:6px"><button class="btn-sm" id="copyPreBriefBtn" style="color:var(--brand);border-color:var(--brand)">📋 一键复制</button><button class="btn-sm" id="printPreBriefBtn" style="color:var(--muted)">🖨️ 打印</button></div></div>',
+          '<div id="preBriefContent">',
+          '<div class="p-section"><h4>📄 客户摘要</h4><p>'+escapeHtml(c.focus||"").slice(0,200)+'</p></div>',
+          '<div class="p-section"><h4>📊 销售健康度</h4><p>综合评分：'+c.score+' 分 | 匹配度：'+sb.match+' | 成熟度：'+sb.maturity+' | 联系人：'+sb.contacts+' | 活跃度：'+sb.activity+'</p></div>',
+          risks.length ? '<div class="p-section"><h4>⚠️ 风险提醒</h4><ul>'+risks.map(r=>"<li>"+r+"</li>").join("")+'</ul></div>' : "",
+          '<div class="p-section"><h4>📝 最近跟进</h4>'+(fus.length?fus.map(f=>"<p><strong>"+f.date+"</strong> ["+f.method+"] "+f.contact+"："+escapeHtml(f.summary).slice(0,80)+"</p>").join(""):"<p>暂无</p>")+'</div>',
+          '<div class="p-section"><h4>👤 关键联系人</h4>'+(contacts.length?contacts.map(ct=>"<p><strong>"+escapeHtml(ct.name)+"</strong> · "+escapeHtml(ct.role)+" · "+escapeHtml(ct.influence)+" · "+(ct.opinion||"")+"</p>").join(""):"<p>暂无</p>")+'</div>',
+          pl.questions ? '<div class="p-section"><h4>💬 推荐提问</h4><ol>'+(pl.questions||[]).map(q=>"<li>"+escapeHtml(q)+"</li>").join("")+'</ol></div>' : "",
+          '<div class="p-section"><h4>📦 产品策略</h4><p>✅ '+escapeHtml(pl.recommendedProduct||"待补充")+'</p><p style="color:var(--warn)">❌ '+escapeHtml(pl.avoidProduct||"待补充")+'</p></div>',
+          pl.referenceCase ? '<div class="p-section"><h4>📎 可引用案例</h4><p>'+escapeHtml(pl.referenceCase)+'</p></div>' : "",
+          '<div class="p-section"><h4>🎯 本次建议目标</h4><p>'+escapeHtml(pl.recommendedProduct||"推进到下一阶段")+'</p></div>',
+          '</div>',
+          '</div>'
+        ].join("");
+      })();
+
+      const tabs = [
+        { key: "overview", label: "📋 概览", html: overviewHTML },
+        { key: "products", label: "📦 产品与案例", html: productsHTML },
+        { key: "contacts", label: "👤 联系人", html: contactsHTML },
+        { key: "followUps", label: "📝 跟进", html: followUpsHTML },
+        { key: "similar", label: "🔗 相似客户", html: similarHTML },
+        { key: "prebrief", label: "🎯 会前准备", html: preBriefHTML },
+      ];
+      const activeTab = tabs.find(t => t.key === detailTab) || tabs[0];
+
+      return `
+        <div class="detail-tabs">
+          ${tabs.map(t => `<div class="detail-tab ${t.key === activeTab.key ? "active" : ""}" data-tab="${t.key}">${t.label}</div>`).join("")}
+        </div>
+        <div class="detail-tab-content" data-tab-content="${activeTab.key}">
+          ${activeTab.html}
+        </div>
+      `;
+    }
+
+    function renderEditForm(customer) {
+      const allProducts = state.products;
+      const allCustomers = state.customers.filter(c => c.id !== customer.id);
+      const industries = [...new Set(state.customers.map(c => c.industry).filter(Boolean))];
+
+      return `
+        <div class="edit-form">
+          <div class="edit-row">
+            <div>
+              <label>公司名称</label>
+              <input class="input" data-edit="name" value="${escapeHtml(customer.name)}" placeholder="客户公司名称" />
+            </div>
+            <div>
+              <label>销售关注度 (0-100)</label>
+              <input class="input" data-edit="score" type="number" min="0" max="100" value="${customer.score}" />
+            </div>
+          </div>
+          <div class="edit-row-3">
+            <div>
+              <label>行业</label>
+              <input class="input" data-edit="industry" value="${escapeHtml(customer.industry)}" list="industryList" placeholder="行业" />
+            </div>
+            <div>
+              <label>城市</label>
+              <input class="input" data-edit="city" value="${escapeHtml(customer.city)}" placeholder="城市" />
+            </div>
+            <div>
+              <label>销售阶段</label>
+              <select class="select" data-edit="stage">
+                <option value="线索" ${customer.stage==="线索"?"selected":""}>线索</option>
+                <option value="商机" ${customer.stage==="商机"?"selected":""}>商机</option>
+                <option value="方案" ${customer.stage==="方案"?"selected":""}>方案</option>
+                <option value="招标" ${customer.stage==="招标"?"selected":""}>招标</option>
+                <option value="续费" ${customer.stage==="续费"?"selected":""}>续费</option>
+              </select>
+            </div>
+          </div>
+          <div class="edit-row">
+            <div>
+              <label>企业规模</label>
+              <input class="input" data-edit="size" value="${escapeHtml(customer.size)}" placeholder="如 5000+人" />
+            </div>
+            <div>
+              <label>负责人 / 部门</label>
+              <input class="input" data-edit="owner" value="${escapeHtml(customer.owner)}" placeholder="负责人或部门" />
+            </div>
+          </div>
+          <div>
+            <label>公司介绍 & 销售关注摘要 <span style="font-weight:400;color:var(--muted)">（建议控制在 100 字以内）</span></label>
+            <textarea class="textarea" data-edit="focus" rows="3" placeholder="简要描述公司业务、数字化现状和销售需关注的核心信息">${escapeHtml(customer.focus)}</textarea>
+          </div>
+          <div class="edit-row">
+            <div>
+              <label>需求痛点（每行一个）</label>
+              <textarea class="textarea" data-edit="pains" rows="4" placeholder="客户数据分散&#10;销售协同效率低&#10;缺少案例支撑">${(customer.pains||[]).join("\n")}</textarea>
+            </div>
+            <div>
+              <label>需求/机会点（每行一个）</label>
+              <textarea class="textarea" data-edit="opportunities" rows="4" placeholder="客户画像统一&#10;案例推荐&#10;交叉销售">${(customer.opportunities||[]).join("\n")}</textarea>
+            </div>
+          </div>
+          <div>
+            <label>销售打法建议</label>
+            <textarea class="textarea" data-edit="recommendation" rows="2" placeholder="面向销售的下一步行动建议">${escapeHtml(customer.recommendation||"")}</textarea>
+          </div>
+          <div>
+            <label>关联产品</label>
+            <div class="check-group" data-edit-group="products">
+              ${allProducts.map(p => `
+                <label class="check-pill ${(customer.products||[]).includes(p.id)?"checked":""}">
+                  <input type="checkbox" value="${escapeHtml(p.id)}" ${(customer.products||[]).includes(p.id)?"checked":""} />
+                  ${escapeHtml(p.name)}
+                </label>
+              `).join("")}
+              ${allProducts.length===0 ? `<span class="muted">暂无产品，请先在导入面板添加产品</span>` : ""}
+            </div>
+          </div>
+          <div>
+            <label>已解决案例（每行一个）</label>
+            <textarea class="textarea" data-edit="cases" rows="3" placeholder="制造业客户数据治理案例&#10;零售会员与门店联动项目">${(customer.cases||[]).join("\n")}</textarea>
+          </div>
+          <div>
+            <label>相似客户链接</label>
+            <div class="check-group" data-edit-group="similar">
+              ${allCustomers.map(c => `
+                <label class="check-pill ${(customer.similar||[]).includes(c.id)?"checked":""}">
+                  <input type="checkbox" value="${escapeHtml(c.id)}" ${(customer.similar||[]).includes(c.id)?"checked":""} />
+                  ${escapeHtml(c.name)}
+                </label>
+              `).join("")}
+              ${allCustomers.length===0 ? `<span class="muted">暂无其他客户</span>` : ""}
+            </div>
+          </div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+              <label style="margin:0">🎯 可执行打法 Playbook</label>
+            </div>
+            <div class="edit-row">
+              <div><label style="font-weight:400;font-size:11px">开场话术</label><textarea class="textarea" data-playbook="opener" rows="2" placeholder="首次沟通的开场白">${escapeHtml((customer.playbook||{}).opener||"")}</textarea></div>
+              <div><label style="font-weight:400;font-size:11px">跟进消息模板</label><textarea class="textarea" data-playbook="followupMsg" rows="2" placeholder="跟进消息模板">${escapeHtml((customer.playbook||{}).followupMsg||"")}</textarea></div>
+            </div>
+            <div style="margin-top:6px"><label style="font-weight:400;font-size:11px">建议提问（每行一个）</label><textarea class="textarea" data-playbook="questions" rows="3" placeholder="拜访建议问的问题">${((customer.playbook||{}).questions||[]).join("\n")}</textarea></div>
+            <div class="edit-row" style="margin-top:6px">
+              <div><label style="font-weight:400;font-size:11px">推荐产品策略</label><textarea class="textarea" data-playbook="recommendedProduct" rows="2" placeholder="最适合推的产品和角度">${escapeHtml((customer.playbook||{}).recommendedProduct||"")}</textarea></div>
+              <div><label style="font-weight:400;font-size:11px">不适合推的产品</label><textarea class="textarea" data-playbook="avoidProduct" rows="2" placeholder="不适合推的产品和原因">${escapeHtml((customer.playbook||{}).avoidProduct||"")}</textarea></div>
+            </div>
+            <div style="margin-top:6px"><label style="font-weight:400;font-size:11px">可引用案例</label><textarea class="textarea" data-playbook="referenceCase" rows="2" placeholder="可引用的案例和引用角度">${escapeHtml((customer.playbook||{}).referenceCase||"")}</textarea></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+              <label style="margin:0">👤 关键联系人</label>
+              <button class="btn-sm" id="addContactBtn" type="button">+ 添加联系人</button>
+            </div>
+            <div id="contactsEditList">
+              ${(customer.contacts||[]).length ? (customer.contacts||[]).map((ct, i) => `
+                <div class="contact-edit-row" data-ce-idx="${i}">
+                  <div class="ce-header">
+                    <span>联系人 #${i+1}</span>
+                    <button class="btn-sm danger remove-contact-btn" data-ce-rm="${i}">✕ 删除</button>
+                  </div>
+                  <div class="ce-grid">
+                    <input class="input" data-ce="${i}-name" value="${escapeHtml(ct.name||"")}" placeholder="姓名" />
+                    <input class="input" data-ce="${i}-role" value="${escapeHtml(ct.role||"")}" placeholder="职位/角色" />
+                    <input class="input" data-ce="${i}-influence" value="${escapeHtml(ct.influence||"")}" placeholder="影响力（决策者/评估者/使用者/推荐者）" list="infList" />
+                  </div>
+                  <div class="ce-grid">
+                    <input class="input" data-ce="${i}-phone" value="${escapeHtml(ct.phone||"")}" placeholder="电话" />
+                    <input class="input" data-ce="${i}-email" value="${escapeHtml(ct.email||"")}" placeholder="邮箱" />
+                  </div>
+                  <div class="ce-grid-2">
+                    <input class="input" data-ce="${i}-style" value="${escapeHtml(ct.style||"")}" placeholder="风格偏好（如：技术导向、关注ROI）" />
+                    <input class="input" data-ce="${i}-opinion" value="${escapeHtml(ct.opinion||"")}" placeholder="对方案态度（如：认可价值、持观望态度）" />
+                  </div>
+                </div>
+              `).join("") : `<div class="empty" id="noContactsHint">暂无联系人，点击上方按钮添加</div>`}
+            </div>
+            <datalist id="infList">
+              <option value="决策者"><option value="评估者"><option value="使用者"><option value="推荐者">
+            </datalist>
+          </div>
+          <div class="edit-actions">
+            <button class="btn" id="saveEditBtn">💾 保存修改</button>
+            <button class="btn secondary" id="cancelEditBtn">取消</button>
+          </div>
+          <datalist id="industryList">
+            ${industries.map(i => `<option value="${escapeHtml(i)}">`).join("")}
+          </datalist>
+        </div>
+      `;
+    }
+
+    function bindDetailEvents(customer) {
+      // tab switching
+      els.detailView.querySelectorAll(".detail-tab").forEach(tab => {
+        tab.addEventListener("click", () => {
+          detailTab = tab.dataset.tab;
+          renderDetail();
+        });
+      });
+
+      // focus expand/collapse
+      const expandBtn = els.detailView.querySelector("[data-action='expandFocus']");
+      if (expandBtn) {
+        expandBtn.addEventListener("click", () => {
+          const focusText = els.detailView.querySelector(".focus-text");
+          const focusFull = els.detailView.querySelector(".focus-full");
+          if (focusFull.style.display === "none") {
+            focusText.textContent = customer.focus;
+            focusFull.style.display = "block";
+            expandBtn.textContent = "收起 ↑";
+          } else {
+            focusText.textContent = customer.focus.slice(0, 100) + "…";
+            focusFull.style.display = "none";
+            expandBtn.textContent = "展开全部 ↓";
+          }
+        });
+      }
+
+      // link to other customers
+      els.detailView.querySelectorAll("[data-open]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeId = btn.dataset.open;
+          detailTab = "overview";
+          render();
+        });
+      });
+
+      // check-pill toggles
+      els.detailView.querySelectorAll(".check-pill").forEach(pill => {
+        pill.addEventListener("click", (e) => {
+          const cb = pill.querySelector("input[type=checkbox]");
+          cb.checked = !cb.checked;
+          pill.classList.toggle("checked", cb.checked);
+        });
+      });
+
+      // add contact row
+      const addContactBtn = els.detailView.querySelector("#addContactBtn");
+      if (addContactBtn) {
+        addContactBtn.addEventListener("click", () => {
+          const list = els.detailView.querySelector("#contactsEditList");
+          const hint = els.detailView.querySelector("#noContactsHint");
+          if (hint) hint.remove();
+          const idx = list.querySelectorAll(".contact-edit-row").length;
+          const row = document.createElement("div");
+          row.className = "contact-edit-row";
+          row.setAttribute("data-ce-idx", idx);
+          row.innerHTML = `
+            <div class="ce-header">
+              <span>联系人 #${idx+1}</span>
+              <button class="btn-sm danger remove-contact-btn" data-ce-rm="${idx}">✕ 删除</button>
+            </div>
+            <div class="ce-grid">
+              <input class="input" data-ce="${idx}-name" placeholder="姓名" />
+              <input class="input" data-ce="${idx}-role" placeholder="职位/角色" />
+              <input class="input" data-ce="${idx}-influence" placeholder="影响力" list="infList" />
+            </div>
+            <div class="ce-grid">
+              <input class="input" data-ce="${idx}-phone" placeholder="电话" />
+              <input class="input" data-ce="${idx}-email" placeholder="邮箱" />
+            </div>
+            <div class="ce-grid-2">
+              <input class="input" data-ce="${idx}-style" placeholder="风格偏好" />
+              <input class="input" data-ce="${idx}-opinion" placeholder="对方案态度" />
+            </div>
+          `;
+          list.appendChild(row);
+          row.querySelector(".remove-contact-btn").addEventListener("click", () => { row.remove(); });
+        });
+      }
+      // remove contact
+      els.detailView.querySelectorAll(".remove-contact-btn").forEach(btn => {
+        btn.addEventListener("click", () => { btn.closest(".contact-edit-row").remove(); });
+      });
+
+      // save edit
+      const saveBtn = els.detailView.querySelector("#saveEditBtn");
+      if (saveBtn) {
+        saveBtn.addEventListener("click", () => saveCustomerEdit(customer));
+      }
+
+      // cancel edit
+      const cancelBtn = els.detailView.querySelector("#cancelEditBtn");
+      if (cancelBtn) {
+        cancelBtn.addEventListener("click", () => cancelEdit());
+      }
+
+      // mark followup done
+      els.detailView.querySelectorAll(".tl-done-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const fuId = btn.dataset.fuId;
+          const fu = (customer.followUps||[]).find(f => f.id === fuId);
+          if (fu) { fu.done = true; detailTab = "followUps"; renderDetail(); }
+        });
+      });
+
+      // edit followup
+      els.detailView.querySelectorAll(".tl-edit-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const fuId = btn.dataset.fuEdit;
+          const fu = (customer.followUps||[]).find(f => f.id === fuId);
+          if (fu) showFollowUpForm(customer, fu);
+        });
+      });
+
+      // delete followup
+      els.detailView.querySelectorAll(".tl-del-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const fuId = btn.dataset.fuDel;
+          if (!confirm("确定删除这条跟进记录吗？此操作不可恢复。")) return;
+          const idx = (customer.followUps||[]).findIndex(f => f.id === fuId);
+          if (idx > -1) {
+            customer.followUps.splice(idx, 1);
+            detailTab = "followUps";
+            renderDetail();
+            showToast("✅ 跟进记录已删除");
+          }
+        });
+      });
+
+      // show add followup form
+      const addBtn = els.detailView.querySelector("#addFollowUpBtn");
+      if (addBtn) {
+        addBtn.addEventListener("click", () => showFollowUpForm(customer));
+      }
+
+      // followup form save/cancel
+      const fuSave = els.detailView.querySelector("#fuSaveBtn");
+      if (fuSave) {
+        fuSave.addEventListener("click", () => {
+          const getFu = sel => { const el = els.detailView.querySelector(`[data-fu="${sel}"]`); return el ? el.value.trim() : ""; };
+          const editingId = els.detailView.querySelector("#followUpFormContainer").dataset.editingFuId;
+          const data = {
+            id: editingId || `FU${Date.now()}`,
+            date: getFu("date") || new Date().toISOString().slice(0,10),
+            method: getFu("method") || "电话",
+            contact: getFu("contact") || "",
+            summary: getFu("summary") || "",
+            nextStep: getFu("nextStep") || "",
+            deadline: getFu("deadline") || "",
+            done: editingId ? ((customer.followUps||[]).find(f => f.id === editingId)?.done || false) : false
+          };
+          if (!data.summary) { showToast("请至少填写跟进内容摘要"); return; }
+          if (!customer.followUps) customer.followUps = [];
+          if (editingId) {
+            const idx = customer.followUps.findIndex(f => f.id === editingId);
+            if (idx > -1) customer.followUps[idx] = data;
+            showToast("✅ 跟进记录已更新");
+          } else {
+            customer.followUps.push(data);
+            showToast("✅ 跟进记录已添加");
+          }
+          detailTab = "followUps";
+          renderDetail();
+        });
+      }
+      const fuCancel = els.detailView.querySelector("#fuCancelBtn");
+      if (fuCancel) {
+        fuCancel.addEventListener("click", () => {
+          const container = els.detailView.querySelector("#followUpFormContainer");
+          if (container) container.innerHTML = "";
+          showToast("已取消");
+        });
+      }
+    }
+
+    function showFollowUpForm(customer, existingFu) {
+      const container = els.detailView.querySelector("#followUpFormContainer");
+      if (!container) return;
+      const isEdit = !!existingFu;
+      const today = new Date().toISOString().slice(0,10);
+      const contactNames = (customer.contacts||[]).map(c => c.name);
+      container.dataset.editingFuId = isEdit ? existingFu.id : "";
+      container.innerHTML = `
+        <div class="fu-form">
+          ${isEdit ? `<div style="font-size:12px;color:var(--muted);margin-bottom:4px">✏️ 正在编辑跟进记录</div>` : ""}
+          <div class="fu-form-row">
+            <div>
+              <label>日期</label>
+              <input class="input" data-fu="date" type="date" value="${isEdit ? existingFu.date : today}" />
+            </div>
+            <div>
+              <label>方式</label>
+              <select class="select" data-fu="method">
+                <option value="拜访" ${isEdit && existingFu.method==="拜访"?"selected":""}>🏢 拜访</option>
+                <option value="电话" ${isEdit && existingFu.method==="电话"?"selected":""}>📞 电话</option>
+                <option value="微信" ${isEdit && existingFu.method==="微信"?"selected":""}>💬 微信</option>
+                <option value="邮件" ${isEdit && existingFu.method==="邮件"?"selected":""}>📧 邮件</option>
+                <option value="会议">👥 会议</option>
+              </select>
+            </div>
+            <div>
+              <label>联系人</label>
+              <input class="input" data-fu="contact" list="contactList" placeholder="选择或输入" value="${escapeHtml(isEdit ? existingFu.contact : (contactNames[0]||""))}" />
+              <datalist id="contactList">${contactNames.map(n => `<option value="${escapeHtml(n)}">`).join("")}</datalist>
+            </div>
+          </div>
+          <div>
+            <label>内容摘要</label>
+            <textarea class="textarea" data-fu="summary" rows="3" placeholder="本次沟通的核心内容、对方反馈、关键信息...">${isEdit ? escapeHtml(existingFu.summary) : ""}</textarea>
+          </div>
+          <div class="fu-form-row">
+            <div>
+              <label>下一步计划</label>
+              <input class="input" data-fu="nextStep" placeholder="如：发送方案初稿" value="${isEdit ? escapeHtml(existingFu.nextStep||"") : ""}" />
+            </div>
+            <div>
+              <label>截止日期</label>
+              <input class="input" data-fu="deadline" type="date" value="${isEdit ? (existingFu.deadline||"") : ""}" />
+            </div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn" id="fuSaveBtn" style="font-size:12px;padding:8px 16px">💾 ${isEdit ? "更新" : "保存"}</button>
+            <button class="btn secondary" id="fuCancelBtn" style="font-size:12px;padding:8px 16px">取消</button>
+          </div>
+        </div>
+      `;
+      // re-bind because we injected new HTML
+      bindDetailEvents(customer);
+    }
+
+    function saveCustomerEdit(customer) {
+      const getVal = (sel) => {
+        const el = els.detailView.querySelector(`[data-edit="${sel}"]`);
+        return el ? el.value.trim() : "";
+      };
+      const getLines = (sel) => {
+        const el = els.detailView.querySelector(`[data-edit="${sel}"]`);
+        return el ? el.value.split("\n").map(s => s.trim()).filter(Boolean) : [];
+      };
+      const getChecked = (group) => {
+        const cbs = els.detailView.querySelectorAll(`[data-edit-group="${group}"] input[type=checkbox]:checked`);
+        return [...cbs].map(cb => cb.value);
+      };
+
+      customer.name = getVal("name") || "未命名客户";
+      customer.score = Math.max(0, Math.min(100, parseInt(getVal("score")) || 60));
+      customer.industry = getVal("industry") || "未分类";
+      customer.city = getVal("city") || "未知";
+      customer.stage = getVal("stage") || "线索";
+      customer.size = getVal("size") || "未识别";
+      customer.owner = getVal("owner") || "未分配";
+      customer.focus = getVal("focus") || "待补充";
+      customer.pains = getLines("pains");
+      customer.opportunities = getLines("opportunities");
+      customer.recommendation = getVal("recommendation") || "待补充";
+      customer.products = getChecked("products");
+      customer.cases = getLines("cases");
+      customer.similar = getChecked("similar");
+
+      // save playbook
+      const getPb = (field) => { const el = els.detailView.querySelector("[data-playbook=\""+field+"\"]"); return el ? el.value.trim() : ""; };
+      customer.playbook = { opener: getPb("opener"), questions: (getPb("questions")||"").split("\n").map(s=>s.trim()).filter(Boolean), followupMsg: getPb("followupMsg"), recommendedProduct: getPb("recommendedProduct"), avoidProduct: getPb("avoidProduct"), referenceCase: getPb("referenceCase") };
+
+      // stage change confirmation
+      const newStage = getVal("stage");
+      if (newStage !== customer.stage) {
+        if (!customer.stageHistory) customer.stageHistory = [];
+        if (!confirm("确认将客户阶段从「"+customer.stage+"」变更为「"+newStage+"」？\n\n请确认已满足升级条件")) return;
+        customer.stageHistory.push({ stage: newStage, date: new Date().toISOString().slice(0,10) });
+        customer.stage = newStage;
+      }
+
+      // save contacts
+      const contactRows = els.detailView.querySelectorAll(".contact-edit-row");
+      customer.contacts = [...contactRows].map(row => {
+        const idx = row.dataset.ceIdx;
+        const getCe = field => { const el = row.querySelector(`[data-ce="${idx}-${field}"]`); return el ? el.value.trim() : ""; };
+        return {
+          name: getCe("name") || "未命名",
+          role: getCe("role") || "",
+          phone: getCe("phone") || "",
+          email: getCe("email") || "",
+          style: getCe("style") || "",
+          opinion: getCe("opinion") || "",
+          influence: getCe("influence") || ""
+        };
+      });
+
+      editingId = null;
+      editSnapshot = null;
+      detailTab = "overview";
+      renderFilters();
+      render();
+      showToast("✅ 客户档案已保存");
+    }
+
+    function cancelEdit() {
+      if (editSnapshot && editingId) {
+        const customer = getCustomer(editingId);
+        if (customer) Object.assign(customer, editSnapshot);
+      }
+      editingId = null;
+      editSnapshot = null;
+      detailTab = "overview";
+      render();
+    }
+
+    function showToast(msg) {
+      let toast = document.getElementById("toastEl");
+      if (!toast) {
+        toast = document.createElement("div");
+        toast.id = "toastEl";
+        toast.className = "toast";
+        document.body.appendChild(toast);
+      }
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(toast._tid);
+      toast._tid = setTimeout(() => toast.classList.remove("show"), 2000);
+    }
+
+    function renderSimilar() {
+      const customer = getCustomer(activeId);
+      if (!customer) {
+        els.similarList.innerHTML = `<div class="empty">暂无数据</div>`;
+        return;
+      }
+      const similar = customer.similar.map(id => getCustomer(id)).filter(Boolean);
+      els.similarList.innerHTML = similar.map(c => `
+        <div class="link-row">
+          <div>
+            <strong>${escapeHtml(c.name)}</strong>
+            <small>${escapeHtml(c.industry)} · ${escapeHtml(c.stage)} · ${escapeHtml(c.size)}</small>
+          </div>
+          <button class="btn secondary" data-open-similar="${c.id}" style="padding:8px 10px">${icon.arrow}打开</button>
+        </div>
+      `).join("");
+      els.similarList.querySelectorAll("[data-open-similar]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeId = btn.dataset.openSimilar;
+          render();
+        });
+      });
+    }
+
+    function renderActions() {
+      const customer = getCustomer(activeId);
+      if (!customer) {
+        els.nextActions.innerHTML = `<div class="empty">暂无建议</div>`;
+        return;
+      }
+      const actions = [
+        { title: "确认决策链", desc: `先梳理 ${customer.name} 的关键联系人、审批链和预算来源。` },
+        { title: "准备案例", desc: `优先带上 ${customer.cases[0]} 这类案例作为开场。` },
+        { title: "方案切入", desc: `围绕 ${customer.opportunities[0]} 形成 1 页价值说明。` },
+      ];
+      els.nextActions.innerHTML = actions.map(a => `
+        <div class="risk-item">
+          <strong>${escapeHtml(a.title)}</strong>
+          <span>${escapeHtml(a.desc)}</span>
+        </div>
+      `).join("");
+    }
+
+    function renderImportHint() {
+      const samples = {
+        customers: JSON.stringify({
+          name: "上海地铁",
+          industry: "城市交通",
+          city: "上海",
+          stage: "线索",
+          size: "10000+人",
+          focus: "多线路协同调度复杂，设备资产管理分散，一线员工培训效率需提升。",
+          pains: ["多线路协同效率低", "设备资产种类多管理分散", "员工培训周期长"],
+          opportunities: ["运营协同数字化", "鑫资产设备管理", "数字化管理师培训"],
+          recommendation: "以鑫资产设备和员工培训为双切入点，配合共享CIO顶层规划。",
+          products: ["P1", "P2", "P4"],
+          cases: ["东方航空组织升级", "杭州公安平安钉"],
+          score: 78
+        }, null, 2),
+        products: "鑫家族 SaaS 工具包\n云社区、鑫资产、鑫支出等系列工具，覆盖企业协同办公、资产管理、费用支出管控场景。\n适用场景：企业协同、资产管理、支出管控、组织在线化。",
+        knowledge: "杭州公安平安钉项目\n问题：基层治理数字化需求，多区县协同难\n方案：部署平安钉基层治理平台，配套基层数字化培训\n结果：杭州多区上线运行，计划推广至省内其他地市。",
+        video: "建议先把视频内容交给右下角 Dify 智能体整理成 JSON，再粘贴回这里导入。直接上传视频时，网站只做关键帧兜底识别。"
+      };
+      els.importHint.innerHTML = {
+        customers: "推荐流程：点击「复制模板给智能体」，把模板和杂乱资料一起发给右下角 Dify 智能体；智能体返回 JSON 后，复制到这里导入。产品ID：P1=鑫家族SaaS P2=组织升级 P3=政企数字化 P4=共享CIO&培训 P5=城市运营中心。",
+        products: "产品导入支持文本、JSON、Word、PDF。系统会自动归纳产品能力和适用场景。",
+        knowledge: "案例导入支持文本、Word、PDF。系统会提取案例名称、问题、方案与结果。",
+        video: "请把公司介绍视频或转写内容发给右下角 Dify 智能体，让它生成客户 JSON 后粘贴导入。"
+      }[state.importMode];
+      els.importText.value = samples[state.importMode];
+      els.importCount.textContent = "0 个文件";
+      setImportProgress(0, "等待上传");
+    }
+
+    function initAgentSettings() {
+      els.customerTemplate.value = localStorage.getItem("salesCustomerTemplate") || customerProfileTemplate;
+      els.customerTemplate.addEventListener("change", () => localStorage.setItem("salesCustomerTemplate", els.customerTemplate.value));
+    }
+
+    async function copyTemplateToClipboard() {
+      const text = els.customerTemplate.value || customerProfileTemplate;
+      try {
+        await navigator.clipboard.writeText(text);
+        setImportProgress(0, "客户档案模板已复制，可粘贴给右下角 Dify 智能体");
+      } catch {
+        els.customerTemplate.focus();
+        els.customerTemplate.select();
+        setImportProgress(0, "已选中模板，请按 Ctrl+C 复制给 Dify 智能体");
+      }
+    }
+
+    function validateImportJson() {
+      const raw = els.importText.value.trim();
+      if (!raw || !(raw.startsWith("{") || raw.startsWith("["))) return;
+      try {
+        const parsed = JSON.parse(raw);
+        const rows = Array.isArray(parsed) ? parsed : [parsed];
+        if (state.importMode === "customers") {
+          const missingName = rows.some(item => !item.name && !item.companyName && !item.公司名称 && !item.客户名称);
+          els.importStatus.textContent = missingName
+            ? "JSON 可解析，但部分客户缺少公司名称"
+            : `JSON 可解析，准备导入 ${rows.length} 个客户`;
+        } else {
+          els.importStatus.textContent = `JSON 可解析，准备导入 ${rows.length} 条数据`;
+        }
+      } catch {
+        els.importStatus.textContent = "JSON 格式未通过，请检查引号、逗号和括号";
+      }
+    }
+
+    function render() {
+      renderStats();
+      const toolbar = document.querySelector(".toolbar");
+      if (viewMode === "dashboard") {
+        if (toolbar) toolbar.style.display = "none";
+        els.dashboardView.classList.add("active");
+        els.dashboardView.style.display = "grid";
+        els.workspaceView.style.display = "none";
+        renderDashboard();
+      } else {
+        if (toolbar) toolbar.style.display = "grid";
+        els.dashboardView.classList.remove("active");
+        els.dashboardView.style.display = "none";
+        els.workspaceView.style.display = "grid";
+        renderCustomerList();
+        renderDetail();
+        renderSimilar();
+        renderActions();
+      }
+    }
+
+    document.querySelectorAll(".view-toggle-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        viewMode = btn.dataset.view;
+        document.querySelectorAll(".view-toggle-btn").forEach(b => b.classList.toggle("active", b.dataset.view === viewMode));
+        render();
+      });
+    });
+
+    document.querySelectorAll(".layout-toggle button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        layoutMode = btn.dataset.lt;
+        document.querySelectorAll(".layout-toggle button").forEach(b => b.classList.toggle("active", b.dataset.lt === layoutMode));
+        const layout = document.getElementById("workspaceView");
+        if (layout) { layout.classList.toggle("dual", layoutMode === "dual"); }
+      });
+    });
+    document.getElementById("toggleImportPanel").addEventListener("click", () => {
+      const panel = document.getElementById("importPanel");
+      const toggle = document.getElementById("toggleImportPanel");
+      const isCollapsed = panel.classList.toggle("collapsed");
+      toggle.textContent = isCollapsed ? "展开 ▾" : "折叠 ▸";
+    });
+
+    document.querySelectorAll(".tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        state.importMode = tab.dataset.tab;
+        renderImportHint();
+      });
+    });
+
+    document.getElementById("fillDemoBtn").addEventListener("click", renderImportHint);
+    document.getElementById("copyTemplateBtn").addEventListener("click", copyTemplateToClipboard);
+    els.importText.addEventListener("input", validateImportJson);
+    document.getElementById("pickFileBtn").addEventListener("click", () => els.fileInput.click());
+    els.dropzone.addEventListener("click", () => els.fileInput.click());
+    ["dragenter", "dragover"].forEach(evt => {
+      els.dropzone.addEventListener(evt, e => {
+        e.preventDefault();
+        els.dropzone.classList.add("dragover");
+      });
+    });
+    ["dragleave", "drop"].forEach(evt => {
+      els.dropzone.addEventListener(evt, e => {
+        e.preventDefault();
+        els.dropzone.classList.remove("dragover");
+      });
+    });
+    els.dropzone.addEventListener("drop", async e => {
+      await handleFiles([...e.dataTransfer.files]);
+    });
+    els.fileInput.addEventListener("change", async () => {
+      await handleFiles([...els.fileInput.files]);
+      els.fileInput.value = "";
+    });
+
+    async function handleFiles(files) {
+      if (!files.length) return;
+      els.importCount.textContent = `${files.length} 个文件`;
+      setImportProgress(0.1, "开始解析");
+      let imported = 0;
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        const kind = detectFileKind(file);
+        setImportProgress((i + 0.2) / files.length, `解析 ${file.name}`);
+        let text = "";
+        if (kind === "text") {
+          text = await readTextFile(file);
+        } else if (kind === "docx") {
+          text = await readDocxFile(file);
+        } else if (kind === "pdf") {
+          text = await readPdfFile(file);
+        } else if (kind === "video") {
+          text = await videoToCustomerTemplate(file);
+        }
+        if (text) {
+          await parseAndApply(text, state.importMode);
+          imported += 1;
+        }
+        setImportProgress((i + 1) / files.length, `${file.name} 已完成`);
+      }
+      renderFilters();
+      render();
+      els.importStatus.textContent = `已导入 ${imported} 个文件`;
+    }
+
+    document.getElementById("importBtn").addEventListener("click", async () => {
+      try {
+        const raw = els.importText.value.trim();
+        if (!raw) return;
+        if (raw.startsWith("[") || raw.startsWith("{")) {
+          const parsed = JSON.parse(raw);
+          const rows = Array.isArray(parsed) ? parsed : [parsed];
+          if (state.importMode === "customers") {
+            rows.forEach((item, idx) => {
+              state.customers.unshift({ id: `N${Date.now()}${idx}`, ...normalizeDifyCustomer(item) });
+            });
+            activeId = state.customers[0].id;
+          } else {
+            rows.forEach((item, idx) => {
+              state.products.unshift({
+                id: `NP${Date.now()}${idx}`,
+                name: item.name || `新产品${idx+1}`,
+                category: item.category || "未分类",
+                value: item.value || "待补充产品价值",
+                scenes: item.scenes || []
+              });
+            });
+          }
+        } else {
+          await parseAndApply(raw, state.importMode);
+        }
+        renderFilters();
+        render();
+        alert("导入成功");
+      } catch (err) {
+        alert("导入失败：请检查文本或 JSON 格式");
+      }
+    });
+
+    document.getElementById("resetDataBtn").addEventListener("click", () => {
+      state.products = structuredClone(demoState.products);
+      state.customers = structuredClone(demoState.customers);
+      activeId = state.customers[0].id;
+      renderFilters();
+      renderImportHint();
+      render();
+    });
+
+    document.getElementById("newCustomerBtn").addEventListener("click", () => {
+      const id = `C${Date.now()}`;
+      state.customers.unshift({
+        id,
+        name: "新建客户",
+        industry: "未分类",
+        city: "待填写",
+        stage: "线索",
+        size: "待填写",
+        owner: "未分配",
+        focus: "请补充客户当前关注点、痛点和组织情况。",
+        pains: ["待补充"],
+        opportunities: ["待补充"],
+        recommendation: "先完善客户画像，再关联产品和案例。",
+        products: [],
+        cases: [],
+        similar: [],
+        score: 60,
+        contacts: [],
+        followUps: []
+      });
+      activeId = id;
+      render();
+    });
+
+    document.getElementById("editCustomerBtn").addEventListener("click", () => {
+      const customer = getCustomer(activeId);
+      if (!customer) return;
+      editingId = customer.id;
+      editSnapshot = { ...customer, pains: [...(customer.pains||[])], opportunities: [...(customer.opportunities||[])], products: [...(customer.products||[])], cases: [...(customer.cases||[])], similar: [...(customer.similar||[])], contacts: (customer.contacts||[]).map(c=>({...c})), followUps: [...(customer.followUps||[])], playbook: customer.playbook ? {...customer.playbook, questions: [...(customer.playbook.questions||[])]} : null, stageHistory: customer.stageHistory ? [...customer.stageHistory] : [], stage: customer.stage };
+      detailTab = "overview";
+      renderDetail();
+    });
+
+    ["search", "industryFilter", "stageFilter"].forEach(id => {
+      document.getElementById(id).addEventListener("input", renderCustomerList);
+      document.getElementById(id).addEventListener("change", renderCustomerList);
+    });
+
+    renderFilters();
+    initAgentSettings();
+    renderImportHint();
+    render();
+  
+</script>
+  <script>
+    window.difyChatbotConfig = {
+      token: 'wMekGjtyykZPRBx1',
+      baseUrl: 'https://udify.app',
+      inputs: {
+      },
+      systemVariables: {
+      },
+      userVariables: {
+      },
+    };
+  </script>
+  <script
+    src="https://udify.app/embed.min.js"
+    id="wMekGjtyykZPRBx1"
+    defer>
+  </script>
+  <style>
+    #dify-chatbot-bubble-button {
+      background-color: #1C64F2 !important;
+    }
+    #dify-chatbot-bubble-window {
+      width: 24rem !important;
+      height: 40rem !important;
+    }
+  </style>
+</body>
+</html>
